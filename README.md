@@ -1,229 +1,132 @@
-﻿# Storybook Winter Hearth
+# Storybook Winter Hearth
 
-**A cozy browser game about warming a winter village, one order and one small kindness at a time.**
+A cozy, browser-based winter village game about cooking comfort food, keeping guests warm, and collecting small memories.
 
-## Project Overview & Vision
+## The game
 
-Storybook Winter Hearth is an Indo-European winter street-food simulation set in a hand-painted, Ghibli-inspired twilight village. A family of four keeps the village hearths glowing: Papa serves at **Chai & Sukoon**, Maa tends the **Mithai** hearth, Didi works the **Winter Bakery**, and Chotu plays by the campfire and snow-fort.
+Storybook Winter Hearth is a hand-drawn canvas game set in a snowy twilight village. Papa runs Chai & Sukoon, Maa tends the Mithai hearth, Didi works at the Winter Bakery, and Chotu plays near the snow-fort. Serve villagers during short shifts, earn coins, decorate the village, and help the family make the valley feel like home.
 
-The game pairs Indian winter comfort food and street-stall rituals with snowy village details, warm lights, woodland visitors, and a changing sky. Its central idea is hospitality: players juggle orders, prepare each treat, and earn coins and keepsakes by helping guests feel at home.
+## How to play
 
-## Screenshots
+Choose **Start Shift** to begin a 60-second day. Tap a villager to select their order. The cooking panel shows the stall, recipe, and three illustrated steps. Complete the steps in order and press **Serve** before the guest’s mood runs out. The middle cooking step uses a pointer or touch hold: release after 0.65–0.95 seconds for a perfect cook. Keyboard activation advances it without timing a hold. After finishing a recipe, **Sprinkle Magic** may be available for an extra reward.
 
-![Winter Hearth screenshot 1](src/assets/Screenshot%202026-12-25%20155426.png)
-![Winter Hearth screenshot 2](src/assets/Screenshot%202026-12-25%20155446.png)
-![Winter Hearth screenshot 3](src/assets/Screenshot%202026-12-25%20155456.png)
-![Winter Hearth screenshot 4](src/assets/Screenshot%202026-12-25%20155508.png)
-![Winter Hearth screenshot 5](src/assets/Screenshot%202026-12-25%20155523.png)
-![Winter Hearth screenshot 6](src/assets/Screenshot%202026-12-25%20155606.png)
+The queue serves both Papa’s chai tapri and Didi’s bakery. Maa’s jalebi is a separate activity: trace around the kadhai’s circular path before its four-second timer ends. A full turn makes a crispy batch worth more; deliver a finished batch to a waiting guest. A kadhai upgrade extends the swirl timer to 5.5 seconds.
 
-## Core Gameplay & Interactive Features
+Each shift has a goal that alternates by day: serve a target number of guests on odd days, or reach a target best combo on even days. Targets rise with the day and stop at their configured caps. Completing a goal awards a 30-coin chest and lights the snow-fort lanterns. Guest tips depend on mood; perfect cooking, combo, upgrades, and rush conditions can add more coins. The combo reward multiplier is capped at x5. In the final 20 seconds, guests arrive faster and rush tips are doubled. Serve four guests during that rush to earn **Rush Hour Hero**.
 
-## Player Guide: From First Shift to Winter Keepsake
+At the end of a shift, the summary shows stars, orders served, goal result, earnings and bonuses, best combo, purse, and badge progress. Visit the shop between days, then start the next shift.
 
-This section describes the complete player-facing loop, including the HUD, orders, daily goals, progression, letters, and postcard studio.
+## Recipe book
 
-### Starting and running a shift
+The recipe book includes all 22 recipes, their three cooking steps, and lifetime served counts.
 
-Choose **Start Shift** on the opening screen. The opening screen shows your current day, lifetime-coin rank, and that day’s goal. A shift is timed; the HUD shows the remaining seconds, purse, combo, recipe book, Family Letters, postcard camera, sound control, and (while playing) a goal progress bar and current generated audio station. When time runs out, the day summary reports stars, orders served, goal status, coin breakdown, best combo, purse total, and badge progress. Buy upgrades or decor there, then choose **Start Next Day**.
+| Stall | Recipe | Steps |
+| --- | --- | --- |
+| Chai Tapri | Adrak Masala Chai | Crush ginger · Boil chai · Pour in kulhad |
+| Chai Tapri | Warm Bun Maska | Slice soft bun · Toast golden · Slather maska |
+| Chai Tapri | Gajar Ka Halwa | Grate carrots · Simmer in ghee · Top with nuts |
+| Chai Tapri | Kashmiri Kesar Kahwa | Infuse saffron & green tea · Steep in samovar · Top with almond slivers |
+| Chai Tapri | Roasted Til-Gud Ladoo | Toast white sesame · Melt organic jaggery · Roll warm ladoos |
+| Chai Tapri | Kesari Badam Doodh | Crush almonds & cardamom · Simmer saffron milk · Top with rose petals |
+| Chai Tapri | Shakarkandi Chaat | Dice roasted sweet potato · Toss on hot tawa · Squeeze lime & chaat masala |
+| Chai Tapri | Gur-Adrak Kadha | Grate organic jaggery · Boil tulsi & black pepper · Strain into clay cup |
+| Chai Tapri | Malai Makhan Toast | Slice milk bread · Toast on iron tawa · Dollop saffron malai |
+| Chai Tapri | Pahadi Ginger-Lemon Tea | Slice fresh ginger · Steep mountain tea · Swirl wildflower honey |
+| Winter Bakery | Peppermint cocoa | Pick a mug · Pour cocoa · Marshmallows |
+| Winter Bakery | Snowberry waffle | Pour batter · Cook golden · Add berries |
+| Winter Bakery | Cinnamon gingerbread | Cut the dough · Bake · Ice it |
+| Winter Bakery | Roasted chestnuts | Score shells · Roast · Paper cone |
+| Winter Bakery | Spiced apple cider | Pick a glass · Simmer cider · Add cinnamon |
+| Winter Bakery | Hot Mulled Plum Juice | Crush winter plums · Simmer with cloves · Garnish with orange peel |
+| Winter Bakery | Spiced Fig & Walnut Tart | Press butter crust · Bake golden · Drizzle wild honey |
+| Winter Bakery | Cardamom & Orange Brioche Knot | Twist spiced dough · Bake golden brown · Brush citrus glaze |
+| Winter Bakery | Warm Gingerbread & Chai Tart | Press spiced crust · Bake crisp shell · Pipe vanilla star |
+| Winter Bakery | Snow-Dusted Cinnamon Palmiers | Fold puff pastry · Caramelize sugar crust · Dust powdered snow |
+| Winter Bakery | Spiced Pear & Clove Galette | Fan sliced pears · Bake rustic crust · Drizzle warm caramel |
+| Winter Bakery | Blackberry & Star-Anise Hand Pie | Spoon berry filling · Crimp lattice crust · Brush egg-wash shine |
 
-The scene is pointer-friendly on desktop and touch screens. Tap a villager to select their order. The lower cooking panel displays the stall, recipe, three illustrated steps, and the currently available action. Complete the steps in order, then press **Serve**. The game also has a double-tap **Reset progress** control on the opening screen; the second tap confirms erasing this browser’s saved progress.
+## Progression and shop
 
-### All recipes and cooking steps
-
-The Recipe Book lists every recipe, its three steps, and the lifetime number served. Bakery and chai-tapri orders share the customer queue and the same serve flow.
-
-| Stall | Recipe | Step 1 | Step 2 | Step 3 |
-| --- | --- | --- | --- | --- |
-| Chai Tapri | Adrak Masala Chai | Crush ginger | Boil chai | Pour in kulhad |
-| Chai Tapri | Warm Bun Maska | Slice soft bun | Toast golden | Slather maska |
-| Chai Tapri | Gajar Ka Halwa | Grate carrots | Simmer in ghee | Top with nuts |
-| Winter Bakery | Peppermint cocoa | Pick a mug | Pour cocoa | Marshmallows |
-| Winter Bakery | Snowberry waffle | Pour batter | Cook golden | Add berries |
-| Winter Bakery | Cinnamon gingerbread | Cut the dough | Bake | Ice it |
-| Winter Bakery | Roasted chestnuts | Score shells | Roast | Paper cone |
-| Winter Bakery | Spiced apple cider | Pick a glass | Simmer cider | Add cinnamon |
-
-The middle step is the cook/timing step. On a pointer or touch screen, press and hold it, then release. A hold between 0.65 and 0.95 seconds earns the perfect-cook bonus; keyboard-generated clicks and other non-pointer activations advance the step without a hold. Upgrades can change preparation speed and customer patience. Once all three steps are complete, serve the guest; a serving action may be followed by **Sprinkle Magic** when available.
-
-### Rewards, combos, and daily goals
-
-Successful service earns coins. Guest mood can add tips, a perfect middle-step hold adds a bonus, and the fairy-lights upgrade adds coins to each order. Consecutive successful orders raise the combo; the displayed reward multiplier caps at x5. A combo break resets the streak. The shift summary separates base coins, tips, perfect bonuses, goal chest, today’s total, and the purse.
-
-Daily goals alternate by day: odd days ask for a target number of served guests; even days ask for a target best combo. Goals scale with day up to their configured caps. Completing the goal opens a +30 coin chest and lights the snow-fort lanterns. The target and progress are visible during the shift. Village Rush speeds up arrivals in the last 20 seconds; serving four guests during that rush unlocks **Rush Hour Hero**.
-
-There are four persistent badges: **Combo Master** (reach x5), **Santa’s Favorite** (finish three Santa orders), **Purr-fect Host** (pet the cat five times), and **Rush Hour Hero** (serve four guests in one rush). The opening screen shows a lifetime-coin rank: Novice Baker, Hearth Keeper, or Winter Legend. Your rank is based on lifetime coins, not the current purse.
-
-### Jalebi, village details, and small interactions
-
-Maa’s jalebi is a separate pointer-drawn batch activity. Trace the circular path around the kadhai before its four-second timer ends. A full turn produces a crispy batch with a larger reward; completed batches can be delivered to a waiting guest. The village also includes Chotu’s animated kite, a snow-fort, passing toy train, sleeping cat, snowman, family reactions, and visiting woodland guests. Petting the cat contributes to its badge. Decorations bought between days can change the scene or family wardrobe.
-
-### Shop: permanent upgrades and decor
-
-Use coins in the between-day shop. Gameplay upgrades are permanent purchases and can only be bought once:
+Coins persist between days. The shop has three general kitchen upgrades, six station upgrades, and a collection of outfits, village decor, companions, and interactive toys. Kitchen upgrades can be purchased once. Outfits are selected per family member; decor, companions, and toys can be equipped or unequipped after purchase. Up to two companions can be equipped at once. The Shop button opens the shop during play and pauses the shift while it is open.
 
 | Upgrade | Cost | Effect |
 | --- | ---: | --- |
 | Turbo Griddle & Oven | 60 | Instant prep and faster cooking |
-| Festive Fairy Lights | 90 | +5 coins on every order |
-| Peppermint Whip | 70 | Customers wait longer |
+| Festive Fairy Lights | 90 | +5 coins per order |
+| Peppermint Whip | 70 | Guests wait longer |
+| Hammered Copper Chai Kettle | 75 | Wider perfect steep window; +3 coins per chai-tapri order |
+| Terracotta Kulhad Warmer | 95 | Automatically completes step 1 on chai-tapri orders |
+| Seasoned Brass Jalebi Kadhai | 85 | 5.5-second swirl timer; +8 coins for crispy jalebi |
+| Kesar-Cardamom Chashni Pot | 115 | Crispy jalebi restores 15% mood to waiting guests |
+| Artisan Brick Bakery Oven | 90 | Wider perfect bake window; +4 coins per bakery order |
+| Starlight Cinnamon & Magic Shaker | 135 | +6 coins on Sprinkle Magic; improves Family Letter chance |
 
-Wardrobe and decor items are bought once and can be equipped again later. Berry coat & beret costs 40, Snow princess coat 75, Candy-cane pillars 50, and Frosty helper 85. The coat options change the family outfit; the pillars and helper change village decor. The shop labels each item Owned, Equip, or Equipped and disables purchases you cannot yet afford.
+The four companions are Snowy Red Panda, Fluffy Pahadi Pup, Lantern Barn Owl, and Cinnamon Arctic Fox. Their perks add goal coins, slow patience loss, improve letter odds, or add crispy-jalebi coins. Four toys can be equipped and tapped during shifts: the Glowing Brass Samovar lifts waiting guests’ moods (15-second cooldown); Himalayan Temple Wind Chimes cheer nearby villagers (5 seconds); Chotu’s Mini Snowball Launcher triggers a snowball gag (6 seconds); and the Festival Wish Lantern Basket launches a lantern (8 seconds). The shop also offers outfits for Papa, Maa, Didi, and Chotu, plus eight additional village decorations; item descriptions and costs are shown in the shop.
 
-### Family Letters: collecting and reading notes
+Four persistent badges track **Combo Master** (reach x5), **Santa’s Favorite** (finish three Santa orders), **Purr-fect Host** (pet the cat five times), and **Rush Hour Hero** (serve four guests in one rush). The start screen ranks lifetime coins as Novice Baker, Hearth Keeper, or Winter Legend. The shop includes outfits for each family member: Papa’s Himalayan Tweed Nehru Jacket, Embroidered Kashmiri Pheran, and Vintage Mountain Overcoat; Maa’s Saffron Pashmina & Silk, Plum Velvet Cardigan, and Winter Banarasi & Stole; Didi’s Berry coat & beret, Snow princess coat, Gingerbread Baker Dress, Snowflake Nordic Sweater, and Starlight Velvet Capelet; and Chotu’s Red Panda Pom-Pom Hoodie, Little Aviator Parka, and Snow-Fort Knit Tunic. Decor options include Candy-cane pillars, Frosty helper, Hanging Brass Diyas, Marigold & Pine Festoons, Moravian Paper Star Lanterns, Carved Ice Deer & Swan, Brass Horn Gramophone, Birch Log & Lantern Nook, Ribbon Wishing Cedar, and Twinkling Fairy-Light Archway.
 
-Open **Family Letters** from the envelope button. The journal shows all eight possible notes, a collected/total count, colored progress dots, and sealed-envelope placeholders for notes that have not arrived. Notes are persistent keepsakes and are saved with your browser progress.
+## Village, letters, and postcard
 
-Letters are chance-based rewards from serving guests with high remaining mood. Be kind and quick: a happy guest may leave one of the notes. The eight notes are **A warm welcome** (A traveler passing through), **Snow day joy** (Little Tara), **A taste of home** (Mrs. Mehra), **After a long shift** (The night watchman), **Sweet memories** (The school children), **Kindness remembered** (Old Bina Aunty), **A brave hello** (A shy little visitor), and **With love** (The whole valley). The journal’s count and progress dots show what has arrived; uncollected notes remain sealed.
+The village has ambient details and small interactions: Chotu’s kite and snow-fort, a passing toy train, a sleeping cat you can pet, a snowman, woodland visitors, family reactions, and seasonal scene decorations. Equipped toys add their own clickable interactions.
 
-### Capture a Winter Memory: postcard studio
+Happy guests may leave one of eight collectible Family Letters: **A warm welcome**, **Snow day joy**, **A taste of home**, **After a long shift**, **Sweet memories**, **Kindness remembered**, **A brave hello**, and **With love**. Read collected notes in the envelope journal; uncollected notes remain sealed. Letters and progress are saved locally. In **Craft Your Winter Postcard**, capture the current village scene and customize the card with Golden Hour, Snowfall Memories, Little Diya Wishes, or Moonlit Winter styling; a sender; a recipient; a comfort tag; and a dedication. You can reuse a collected visitor note as the dedication. Flip the card to preview its reverse. The studio pauses the shift and downloads the displayed postcard front as a 2400×1600 PNG named `winter-hearth-postcard.png`.
 
-Select the camera button to open **Craft Your Winter Postcard**. The game pauses while the studio is open and resumes in its previous pause state when closed. The studio captures the current village canvas for the card front and places it inside a designed, printable-looking postcard.
+## Sound, accessibility, and saved progress
 
-Customize the card with four stamp/theme treatments: **Golden Hour**, **Snowfall Memories**, **Little Diya Wishes**, or **Moonlit Winter**. Set a sender (up to 28 characters), choose a recipient (My Family, A Best Friend, Someone I Miss, Myself, or Custom name), and enter a custom recipient (up to 36 characters) when selected. Choose a comfort tag—Adrak Masala Chai, Crispy Jalebi, Warm Cocoa, or Snowy Stargazing—and edit the dedication. **Write a little wish for me** fills the dedication with a generated wish. Any collected visitor note in **Best visitor notes** can be selected to use its text as the dedication.
+The sound control mutes or enables generated browser audio. The gramophone cycles through Pahadi Santoor, Rain & Fireplace, and Sleigh & Tabla; Web Audio also creates effects such as cooking, pouring, bells, and toy sounds. Audio may need a user interaction before a browser lets it start. Selected ambient and postcard tilt animations respect reduced-motion settings. Dialogs use accessible labels and can be closed with Escape where supported.
 
-The live preview shows the illustrated front and back; use **Flip to the back** / **Turn to the front** to inspect both sides. A long dedication is wrapped across the card, with the opening lines on the front and the full text on the reverse. Mouse movement gives the preview a subtle tilt where motion is allowed. Choose **Download Keepsake Postcard** to download the displayed front as `winter-hearth-postcard.png`, rendered at 2400×1600 pixels. The export includes the scene and current customization. If a browser blocks or fails the download, the studio displays a retry message.
+Progress is stored in browser `localStorage` under `winter-hearth-save-v1`. The save includes coins, day, upgrades, owned and equipped items, badges, lifetime service counts, and collected letter IDs. It is local to that browser and does not sync across devices. A shift in progress is not saved as a resumable session. Storage errors or malformed data fall back to a fresh bank. On the start screen, tap **Reset progress** twice to clear the local save.
 
-### Sound and accessibility
-
-The sound button toggles generated browser audio. The gramophone cycles through **Pahadi Santoor**, **Rain & Fireplace**, and **Sleigh & Tabla**. Sound is synthesized with Web Audio rather than bundled recordings; browser interaction may be needed before audio starts. The game respects reduced-motion preferences for selected ambient and postcard preview animations. HUD and dialog buttons include accessible labels, and dialogs can be closed with Escape.
-
-### Saving and reset behavior
-
-Progress is stored locally in the browser under `winter-hearth-save-v1`: purse, day, purchased upgrades and decor, outfit selections, badges, lifetime service counts, and collected letter IDs. It is not a server account and does not automatically sync between browsers or devices. Active shift timers and a full in-progress shift are not saved as a resumable session. Invalid or unavailable browser storage falls back to a fresh bank. Use the opening screen’s two-step **Reset progress** control to clear the local game progress.
-
-### Cook, serve, and keep the queue moving
-
-Players select waiting villagers and complete three recipe steps. The middle cooking step has a timing window: holding it for roughly 0.65–0.95 seconds marks a perfect cook. Finish the order and serve it before the guest’s mood runs out. Orders come from two connected fronts: Papa’s chai tapri and Didi’s winter bakery, with Maa’s jalebi batch as a separate pointer-drawn mini-game.
-
-The eight recipes are:
-
-- **Chai & Sukoon:** Adrak Masala Chai, Bun Maska, Gajar Ka Halwa
-- **Winter Bakery:** Peppermint Cocoa, Snowberry Waffles, Gingerbread Cookies, Roasted Chestnuts, Spiced Apple Cider
-
-Recipe labels in the implementation are “Warm Bun Maska,” “Snowberry waffle,” “Cinnamon gingerbread,” and “Spiced apple cider.”
-
-### Village interactions and progression
-
-- **Jalebi swirl:** Trace around the kadhai’s circular track before the four-second timer expires. A full turn makes crispy jalebi for a larger reward; completed batches can be delivered to a waiting villager.
-- **Chotu’s kite and snow-fort:** Chotu’s patang animates in the sky. The day’s changing goal (serve enough guests or reach a combo) lights lanterns on his snow-fort and can unlock a goal chest.
-- **Combo diyas:** Serving in succession builds a combo, lights terracotta diyas, and adds coins to subsequent orders (up to the displayed x5 combo cap).
-- **Village life:** A Himalayan stone-arch toy train passes through the village, a cat naps and can be petted, woodland guests visit, and the family and villagers react to play. These details make the canvas feel inhabited while also offering small interactions and badge goals.
-- **Village Rush:** During the final 20 seconds, guests arrive faster. Serving four guests during that rush earns the Rush Hour Hero badge.
-- **Economy and collection:** Earn coins, tips, perfect-cook bonuses, and goal rewards. Between days, buy permanent upgrades and cosmetic decor/outfits. Badges track combo, Santa orders, cat pets, and rush service. High-mood guests can sometimes leave one of eight collectible letters.
-
-### Procedural Web Audio
-
-The Web Audio API synthesizes sound in the browser; there are no bundled music recordings. Three stations can be cycled at the gramophone: **Pahadi Santoor**, **Rain & Fireplace**, and **Sleigh & Tabla**. The sound layer combines generated tones with winter wind/fire-like textures, tawa-style sizzle, pouring and kulhad cues, bells, and serving feedback. Audio starts/resumes through browser interaction, can be muted, and is disposed when the game unmounts.
-
-### Storybook Postcard Photo Mode & Visitor Letters
-
-Collect letters through play, read them in **Family Letters**, and reuse collected notes as postcard dedications. The postcard studio offers four themes—Golden Hour, Snowfall Memories, Little Diya Wishes, and Moonlit Winter—plus sender, recipient, comfort tag, and dedication editing. It captures the current canvas scene and exports the displayed postcard front as a **2400×1600 PNG**. The modal pauses the game and supports flipping the card to preview its back.
-
-## Modular Architecture & File Map
-
-### App entry and styling
+## Project structure
 
 | File | Responsibility |
 | --- | --- |
-| `src/main.jsx` | Mounts the React app in `#root` under `StrictMode` and imports global CSS. |
-| `src/App.jsx` | Root component that renders `StorybookWinterHearth`. |
-| `src/StorybookWinterHearth.jsx` | Owns the game HUD, cooking controls, modal state, lazy modal imports, and top-level error boundary. |
-| `src/index.css` | Imports Tailwind CSS. |
-| `src/App.css` | Starter/demo layout styles; the game view itself is primarily styled in JSX and Tailwind classes. |
-| `src/assets/hero.png` | Raster artwork asset available to the app. |
-| `src/assets/react.svg` | React starter asset. |
-| `src/assets/vite.svg` | Vite starter asset. |
-| `src/assets/Screenshot 2026-12-25 *.png` | Screenshots shown in the README gallery. |
+| `src/main.jsx` | Mounts the React app and imports global CSS. |
+| `src/App.jsx` | Root app component. |
+| `src/StorybookWinterHearth.jsx` | HUD, cooking controls, and modal state. |
+| `src/game/useGameEngine.js` | Simulation, queue, rewards, input, persistence, audio, and canvas loop. |
+| `src/game/constants.js` | Recipes, upgrades, goals, badges, letters, and save helpers. |
+| `src/game/engineMath.js` | Pure recipe, combo, goal, and cooking-timing helpers. |
+| `src/game/cosmeticsData.js` | Shop catalog, equipment state, and save normalization. |
+| `src/game/cosmetics.js` | Canvas rendering for purchased village decorations. |
+| `src/game/canvasPrimitives.js` | Canvas drawing primitives and staged food illustrations. |
+| `src/game/renderCharacters.js` | Family, villagers, pets, and character animation drawing. |
+| `src/game/renderWorld.js` | Village, stalls, weather, train, toys, and scene rendering. |
+| `src/game/audio.js` | Procedural Web Audio engine and station patterns. |
+| `src/game/postcardExport.js` | High-resolution postcard PNG export. |
+| `src/components/RecipeModal.jsx` | Recipe book and served counts. |
+| `src/components/ShopModal.jsx` | Upgrade, outfit, decor, companion, and toy shop. |
+| `src/components/LettersModal.jsx` | Collected letter journal. |
+| `src/components/PostcardStudio.jsx` | Postcard customization and preview. |
+| `src/components/FoodIcon.jsx` | Recipe stage icon canvas. |
+| `src/components/HearthErrorBoundary.jsx` | Game error fallback and restart. |
+| `src/game/__tests__/gameEngine.test.js` | Vitest coverage for game helper behavior. |
 
-### Game modules
+The React screen calls `useGameEngine` with a canvas ref. The hook keeps high-frequency simulation state in mutable engine objects and publishes a compact snapshot to React. A `requestAnimationFrame` loop clamps elapsed frame time to 50 ms. The canvas scales to the viewport with device pixel ratio capped at 2; static village layers are cached offscreen and reused between frames. Dialog components are lazy-loaded.
 
-| File | Responsibility |
-| --- | --- |
-| `src/game/constants.js` | Defines recipes, stall groups, scene coordinates/palettes, daily goals, badges, letters, save version, and save migration/loading helpers. |
-| `src/game/engineMath.js` | Provides small pure helpers for recipe-step transitions, clearing an order, combo coin calculation, and daily-goal progress. |
-| `src/game/useGameEngine.js` | Runs the canvas game state, customer queue, cooking/service economy, input handling, persistence, audio, and render loop; exposes a small imperative API to React. |
-| `src/game/canvasPrimitives.js` | Low-level Canvas 2D drawing primitives and staged food illustrations used by the world and recipe UI. |
-| `src/game/renderCharacters.js` | Draws Papa, Maa, Didi, Chotu, villagers, cat, snowman, and other animated characters. |
-| `src/game/renderWorld.js` | Draws the village, sky, stalls, train, hearth, fort, kite, cat locations, decorations, and other scene objects. |
-| `src/game/audio.js` | Creates and disposes the procedural Web Audio engine, sound effects, mute state, and three station patterns. |
-| `src/game/postcardExport.js` | Converts the postcard SVG preview to a high-resolution PNG and triggers a browser download. |
-| `src/game/__tests__/gameEngine.test.js` | Vitest coverage for recipe-step transitions, active-order reset, combo rewards, and goal progress. |
+## Run locally
 
-### React components
-
-| File | Responsibility |
-| --- | --- |
-| `src/components/HearthErrorBoundary.jsx` | Catches render errors and offers a restart action that remounts the game. |
-| `src/components/FoodIcon.jsx` | Renders a recipe’s current food stage into a small canvas icon. |
-| `src/components/RecipeModal.jsx` | Shows all recipes, their steps, and lifetime served counts. |
-| `src/components/ShopModal.jsx` | Renders purchasable gameplay upgrades and wardrobe/decor options between days. |
-| `src/components/LettersModal.jsx` | Shows collected letters and the remaining collectible-letter slots. |
-| `src/components/PostcardStudio.jsx` | Provides postcard customization, live front/back preview, theme selection, letter reuse, and export controls. |
-
-### Data flow and runtime
-
-`main.jsx` mounts `App`, which renders `StorybookWinterHearth`. The screen calls `useGameEngine` with a canvas ref and mute-state callback. The hook keeps the high-frequency simulation state in mutable engine objects, publishes a compact UI snapshot to React when values change, and exposes actions such as `step`, `start`, `buy`, `decor`, `pause`, and `exportPostcard` through a ref.
-
-A `requestAnimationFrame` loop clamps elapsed frame time to 50 ms and advances simulation with delta time, keeping movement and timers independent of refresh rate. The canvas is resized for the viewport (device pixel ratio capped at 2). Static village layers are drawn to offscreen canvases during resize and reused; animated characters, weather, guests, effects, and interactions are drawn each frame. Reduced-motion preference suppresses selected ambient motion.
-
-Modals are lazy-loaded with `React.lazy`/`Suspense`. The game saves versioned progression to `localStorage` under `winter-hearth-save-v1`, including coins, day, upgrades, decor, badges, lifetime service counts, and collected letter IDs. Save parsing and writes are guarded so unavailable or malformed storage falls back to a fresh bank. Active shift simulation state is not serialized as a full resumable session.
-
-## Business Logic: What Makes It Distinctive and Where It Gets Tricky
-
-The distinctive loop blends short, tactile cooking with a service-management economy and a narrative keepsake collection. The same service action can affect guest mood, queue pressure, combo, tips, badges, daily goals, letters, and the next day’s buying power. The two stalls share the customer queue and progression, while jalebi adds a parallel timed batch mechanic. Visual elements often reflect gameplay state: combos light diyas, goals light fort lanterns, and a good service moment can produce a letter.
-
-The main implementation pain points are coordination and balance:
-
-1. **Many coupled state transitions:** Order selection, cooking timers, serving animation, guest departure, combo changes, and goal checks must stay in sync across a mutable canvas simulation and React’s UI snapshot.
-2. **Two service paths:** Stall recipes use a step sequence, while jalebi uses pointer tracking, batch timing, and a delivery path. Keeping rewards and guest state coherent across both paths is easy to regress.
-3. **Economy tuning:** Coins, tips, perfect timing, combo multipliers, upgrades, decor costs, and goal chests all feed one wallet. Small tuning changes can make upgrades trivial or make progress feel slow.
-4. **Probabilistic collectibles:** Letters depend on high guest mood and a random roll, so collection completion time varies. The save migration must also filter unknown letter IDs and handle older save shapes safely.
-5. **Canvas performance and responsive input:** The scene is custom drawn and interactive across viewport sizes. Cached static layers reduce repeated work, but hit testing, coordinate transforms, resizing, and high-DPI canvases must agree.
-6. **Browser constraints:** Audio contexts may begin suspended, storage can be unavailable, and SVG-to-canvas export can fail in some browser environments. Each feature has graceful fallback handling, but browser testing remains useful.
-
-## Getting Started, Testing & Deployment
-
-### Requirements
-
-Use a current Node.js release compatible with Vite 8 and npm.
-
-### Install and run locally
+Requirements: Node.js compatible with Vite 8 and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Vite prints the local development URL in the terminal.
-
-### Run tests and build
+Vite prints the local development URL. Available project commands:
 
 ```bash
-npx vitest run
-npm run build
-```
-
-The production bundle is written to `dist/`. To preview that bundle locally:
-
-```bash
+npm test       # Run Vitest
+npm run lint   # Run ESLint
+npm run build  # Create production bundle in dist/
 npm run preview
 ```
 
-### Deploy to Vercel
+## Deploy to Vercel
 
-1. Push the project to a Git provider and import the repository in Vercel, or install the Vercel CLI and link the project.
-2. Set the build command to `npm run build` and the output directory to `dist` (Vercel generally detects Vite automatically).
-3. Deploy from the project root. No backend or environment variables are required for the current game; progression is stored in each player’s browser.
-
-With the CLI after linking:
+Import the repository in Vercel and use `npm run build` with `dist` as the output directory. No backend or environment variables are required; progress stays in each player’s browser. With the Vercel CLI after linking:
 
 ```bash
 npx vercel
-```
-
-For a production deployment:
-
-```bash
 npx vercel --prod
 ```
