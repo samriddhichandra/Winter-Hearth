@@ -35,12 +35,14 @@ function StorybookWinterHearthContent() {
   const stars = ui.score >= 250 ? 3 : ui.score >= 130 ? 2 : ui.score >= 45 ? 1 : 0;
 
   return (
-    <div className="relative w-full overflow-hidden select-none" style={{ height: "100vh", fontFamily: "Georgia, serif" }}>
+    <div className="winter-hearth relative w-full overflow-hidden select-none" style={{ height: "100vh", minHeight: "100dvh", fontFamily: "Georgia, serif" }}>
       <canvas ref={cv} className="absolute inset-0 w-full h-full" style={{ touchAction: "none" }} />
-      <div className="absolute top-2 left-2 right-2 flex justify-between gap-1 text-sm">
-        <div className={pill} style={frost}>🪙 {ui.coins}</div>
-        <div className={pill} style={{ background: "rgba(30,18,36,.85)", borderColor: "#f3cd7a", color: "#fff3d6", ...(ui.combo >= 3 && { borderColor: "#ffb12b", animation: "flame .5s ease-in-out infinite alternate" }) }}>🔔 Combo x{Math.min(ui.combo, 5)}</div>
-        <div className="flex gap-1">
+      <div className="game-hud absolute top-2 left-2 right-2 flex justify-between gap-1 text-sm">
+        <div className="game-stats flex gap-1">
+          <div className={pill} style={frost}>🪙 {ui.coins}</div>
+          <div className={pill} style={{ background: "rgba(30,18,36,.85)", borderColor: "#f3cd7a", color: "#fff3d6", ...(ui.combo >= 3 && { borderColor: "#ffb12b", animation: "flame .5s ease-in-out infinite alternate" }) }}>🔔 Combo x{Math.min(ui.combo, 5)}</div>
+        </div>
+        <div className="game-actions flex gap-1">
           <button aria-label="Recipe book" className={pill} style={frost} onClick={() => openBook(true)}>📖</button>
           <button aria-label="Family Letters" className={pill + " relative"} style={frost} onClick={() => setLettersOpen(true)}>💌{ui.newLetter && <span className="absolute right-0 top-0 h-2 w-2 rounded-full" style={{ background: "#ffd257" }} />}</button>
           <div className={pill} style={frost}>⏱ {Math.ceil(ui.time)}s</div>
@@ -57,7 +59,7 @@ function StorybookWinterHearthContent() {
       )}
       {ui.phase === "play" && <div className="absolute top-[6.25rem] left-1/2 -translate-x-1/2 rounded-full px-2 py-1 text-[10px] font-bold pointer-events-none" style={{ background: "rgba(30,18,36,.72)", border: "1px solid rgba(243,205,122,.65)", color: "rgba(255,243,214,.88)" }}>♫ {[["Pahadi Santoor", "Santoor"], ["Rain & Fireplace", "Fireplace"], ["Sleigh & Tabla", "Sleigh & Tabla"]][ui.station || 0][1]}</div>}
       {ui.phase === "play" && (
-        <div className="absolute bottom-2 left-2 right-2 mx-auto max-w-md rounded-3xl px-3 pb-2 pt-3 text-center backdrop-blur-md shadow-2xl" style={{ height: 198, background: "rgba(255,247,232,.93)", border: "3px solid #e6b654", color: "#5a1b1b" }}>
+        <div className="cook-panel absolute bottom-2 left-2 right-2 mx-auto max-w-md rounded-3xl px-3 pb-2 pt-3 text-center backdrop-blur-md shadow-2xl" style={{ height: 198, background: "rgba(255,247,232,.93)", border: "3px solid #e6b654", color: "#5a1b1b" }}>
           {recipe && <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 text-xs font-bold" style={{ background: ui.tapri ? "#ffcf7a" : "#f6d5dc", border: "2px solid #e6b654" }}>{ui.tapri ? "☕ Chai Tapri" : "🥐 Winter Bakery"}</div>}
           {!recipe ? <div className="pt-14 text-lg">A villager is on the way…</div> : ui.n >= 3 ? (
             <>

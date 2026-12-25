@@ -116,6 +116,7 @@ const CSS = `
 .pc-pulse{animation:pc-pulse 1.1s ease-out 2}
 @keyframes pc-pulse{40%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.pc-tilt,.pc-flip,.pc-stamp{transition:none}.pc-pulse{animation:none}}
+@media (max-width:640px){.pc h3{margin-bottom:6px}.pc-line{font-size:16px}.pc-pick{display:inline-block;margin:0 10px 8px 0;font-size:13px}.pc-mobile-title{padding-right:24px}}
 `;
 
 export default function PostcardStudio({ ui, api, sender, setSender, recipient, setRecipient, customRecipient, setCustomRecipient, comfort, setComfort, theme, setTheme, dedication, setDedication, onClose }) {
@@ -173,13 +174,13 @@ export default function PostcardStudio({ ui, api, sender, setSender, recipient, 
 
   return <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#171327]/75 p-2 sm:p-5" onClick={onClose}>
     <style>{CSS}</style>
-    <section role="dialog" aria-modal="true" aria-label="Postcard studio" className="pc relative max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-md p-5 sm:p-9" onClick={(e) => e.stopPropagation()}>
+    <section role="dialog" aria-modal="true" aria-label="Postcard studio" className="pc relative max-h-[96vh] w-full max-w-6xl overflow-y-auto rounded-md p-3 sm:p-9" onClick={(e) => e.stopPropagation()}>
       <button aria-label="Close postcard studio" onClick={onClose} className="absolute right-4 top-3 text-3xl">×</button>
-      <header className="mb-7 text-center">
+      <header className="pc-mobile-title mb-4 text-center sm:mb-7">
         <h2 className="text-2xl sm:text-4xl">Craft Your Winter Postcard</h2>
         <p className="mt-2 italic opacity-80">Some moments deserve to stay a little longer.</p>
       </header>
-      <div className="grid gap-9 lg:grid-cols-[1.15fr_.85fr]">
+      <div className="grid gap-5 sm:gap-9 lg:grid-cols-[1.15fr_.85fr]">
         <div className="min-w-0">
           <div onPointerMove={move} onPointerLeave={rest} className="p-2">
             <div ref={tilt} className="pc-tilt">
