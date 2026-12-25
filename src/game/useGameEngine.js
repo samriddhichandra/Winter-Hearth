@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RECIPES, KINDS, TAPRI, SLOTS, TS, TX, BX, BK, OUTFITS, DECOR, goalFor, clamp, SEATS, TUNE, SAVE_KEY, SAVE_VERSION, BADGES, LETTERS, rankFor, blankBank, loadBank, KX, KY, BATCH, PERCH } from "./constants.js";
 import { ell, rr, poly, line, glow, grad, snowCap, bow, drawFood } from "./canvasPrimitives.js";
-import { drawStars, drawLantern, drawBackground, drawStaticBackground, drawVillageLife, drawTrees, drawHearth, drawGlint, drawIcicles, drawMotes, drawDiya, drawLounge, drawFestive, catPos, drawSpiral, drawJalebi, drawAlcove, drawKadhai, drawFort, drawToyTrain, trainX, drawExpressParcel, drawKandeel, bug, drawGramophone, drawTapri, drawStallBack, drawCounter, drawRoof, drawPatang, drawStarTreat, drawComboDiyas, drawFootprint } from "./renderWorld.js";
+import { drawStars, drawLantern, drawBackground, drawStaticBackground, drawVillageLife, drawTrees, drawHearth, drawGlint, drawIcicles, drawMotes, drawDiya, drawLounge, drawFestive, catPos, drawSpiral, drawJalebi, drawAlcove, drawChotuShelter, drawKadhai, drawFort, drawToyTrain, trainX, drawExpressParcel, drawKandeel, bug, drawGramophone, drawTapri, drawStallBack, drawCounter, drawRoof, drawPatang, drawStarTreat, drawComboDiyas, drawFootprint } from "./renderWorld.js";
 import { createAudioEngine } from "./audio.js";
 import { resetActiveOrder as clearActiveOrder } from "./engineMath.js";
 import { drawVillager, drawGirl, drawReach, drawChaiWallah, drawMom, drawLittleBoy, drawCat, drawPanda, drawSnowman } from "./renderCharacters.js";
@@ -111,7 +111,7 @@ export function useGameEngine(cv, setMuted) {
       isPaused: () => paused,
       exportPostcard: async (options = {}) => {
         const { exportPostcard } = await import("./postcardExport.js");
-        exportPostcard({ ...options, W, H, s, ox, oy, time: G.time, t, day: bank.day, game: G, bank, bg, staticTown, audioEngine, goalFor, clamp, drawBackground, drawStaticBackground, drawToyTrain, drawVillageLife, drawGlint, drawPatang, drawAlcove, drawMom, drawKadhai, drawStallBack, drawGirl, drawCounter, drawHearth, drawRoof, drawIcicles, drawLantern, drawCat, drawMotes, drawFestive, drawLounge, drawComboDiyas, drawFort, drawLittleBoy, drawVillager, BK, TX, BX, TS });
+        exportPostcard({ ...options, W, H, s, ox, oy, time: G.time, t, day: bank.day, game: G, bank, bg, staticTown, audioEngine, goalFor, clamp, drawBackground, drawStaticBackground, drawToyTrain, drawVillageLife, drawGlint, drawPatang, drawAlcove, drawMom, drawKadhai, drawStallBack, drawGirl, drawCounter, drawHearth, drawRoof, drawIcicles, drawLantern, drawCat, drawMotes, drawFestive, drawLounge, drawComboDiyas, drawFort, drawLittleBoy, drawChotuShelter, drawVillager, BK, TX, BX, TS });
       },
       sprinkle: () => { if (G.n < 3 || G.magic || G.magicT > 0 || G.hold > 0 || G.fly) return; G.magicT = 1; G.reach = 1; [1568, 1760, 2093, 2349].forEach((f, i) => tone(f, 0.25, i * 0.2, "sine", 0.05)); sync(); },
       start: () => { if (G.phase === "end") bank.day++; G = { ...fresh(), phase: "play", newLetter: false }; bells(); sync(); },
@@ -372,7 +372,10 @@ export function useGameEngine(cv, setMuted) {
       if (hour > 1) [[572, 329], [708, 333], [-40, 322]].forEach(([x, y]) => glow(c, x, y, 110, `rgba(255,190,80,${0.35 * (hour - 1)})`));
       const goal = goalFor(bank.day), lit = Math.min(G[goal.key], goal.need);
       if (lit > G.lit) { G.lit = lit; G.pat = 1.4; burst(-382, 600, 14); tone(1175, 0.35, 0, "triangle"); }
-      shifted(-1080, () => drawFort(c, renderT, G, lit, goal.need)); drawLittleBoy(c, renderT, G);
+      shifted(-1080, () => drawFort(c, renderT, G, lit, goal.need));
+      const chotuX = -395, shelterFootY = 659;
+      drawChotuShelter(c, renderT, chotuX, shelterFootY - 145, shelterFootY);
+      drawLittleBoy(c, renderT, G);
       if (G.toss > 0.35) { const k = (1.1 - G.toss) / 0.75, x = -382 - k * 28, y = 545 - Math.sin((k * Math.PI) / 2) * 115; glow(c, x, y, 22, "rgba(200,235,255,.9)"); ell(c, x, y, 10, 10, "#fff"); }
       if (G.love) { const k = Math.min(1, G.love.k), tx = G.love.v.x; drawJalebi(c, KX + (tx - KX) * k, 585 - 45 * k - Math.sin(k * Math.PI) * 190, t, G.love.crispy); }
       if (G.phase === "play" && G.combo >= 3) for (let i = 0; i < 7; i++) { const k = (t * 0.45 + i / 7) % 1; c.globalAlpha = 1 - k; c.font = "bold 30px serif"; c.textAlign = "center"; c.fillStyle = "#ffd75e"; c.fillText(i % 2 ? "♪" : "♫", 380 + (i % 2 ? 1 : -1) * (105 + i * 6) + Math.sin(k * 7 + i) * 14, 440 - k * 200); c.globalAlpha = 1; }

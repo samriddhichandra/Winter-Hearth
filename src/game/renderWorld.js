@@ -68,11 +68,27 @@ export function drawStaticBackground(c, W, H, s, ox, oy) {
   const left = -ox / s - 50, right = (W - ox) / s + 50;
   c.clearRect(0, 0, W, H); c.save(); c.translate(ox, oy); c.scale(s, s);
   for (let x = Math.floor(left / 190) * 190, i = 0; x < right; x += 190, i++) {
-    const h = 190 + ((i * 67) % 90), top = 540 - h, col = ["#6d4358", "#3f5273", "#7a4a3d", "#4d476e"][i % 4];
-    rr(c, x + 130, top - 95, 24, 75, 3, "#5a3438"); snowCap(c, x + 134, x + 150, top - 97, 9); rr(c, x + 10, top, 160, h, 4, col);
-    poly(c, [[x - 8, top + 8], [x + 90, top - 90], [x + 188, top + 8]], "#f1f6ff"); poly(c, [[x + 14, top + 2], [x + 90, top - 72], [x + 166, top + 2]], col);
-    for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) { const wx = x + 34 + k * 75, wy = top + 35 + r * 75; glow(c, wx + 18, wy + 22, 80, "rgba(255,180,70,.45)"); rr(c, wx, wy, 37, 46, 14, "#ffc962", "#3a2430"); line(c, [wx + 18, wy, wx + 18, wy + 46], "#3a2430", 3); line(c, [wx, wy + 23, wx + 37, wy + 23], "#3a2430", 3); snowCap(c, wx, wx + 36, wy + 49, 8); }
+    const h = 190 + ((i * 67) % 90), top = 540 - h, n = ((i % 4) + 4) % 4;
+    const col = ["#85526a", "#4d648a", "#945a48", "#625a88"][n], shade = ["#553246", "#2f3f5c", "#5e382e", "#3b3657"][n];
+
+    rr(c, x + 130, top - 95, 24, 75, 3, "#6b4046");
+    snowCap(c, x + 134, x + 150, top - 97, 9);
+    rr(c, x + 10, top, 160, h, 4, grad(c, top, 540, col, shade));
+    poly(c, [[x - 8, top + 8], [x + 90, top - 90], [x + 188, top + 8]], "#f1f6ff");
+    poly(c, [[x + 14, top + 2], [x + 90, top - 72], [x + 166, top + 2]], shade);
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) {
+      const wx = x + 34 + k * 75, wy = top + 35 + r * 75;
+      glow(c, wx + 18, wy + 22, 42, "rgba(255,180,70,.3)");
+      rr(c, wx, wy, 37, 46, 14, "#ffc962", "#3a2430");
+      line(c, [wx + 18, wy, wx + 18, wy + 46], "#3a2430", 3); line(c, [wx, wy + 23, wx + 37, wy + 23], "#3a2430", 3);
+      snowCap(c, wx, wx + 36, wy + 49, 8);
+    }
   }
+  // Soft haze on the houses only, so the stalls stand out
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = "rgba(135,120,175,.25)"; c.fillRect(left, 100, right - left, 460);
+  c.globalCompositeOperation = "source-over";
+
   c.fillStyle = grad(c, 530, 700, "#dbe6fa", "#8598c4"); c.fillRect(left, 540, right - left, (H - oy) / s);
   for (let x = left; x < right; x += 120) ell(c, x, 545, 100, 22, "#e8f0ff");
   for (let i = 0; i < 60; i++) ell(c, left + ((i * 137) % (right - left)), 590 + ((i * 53) % 110), 20, 4, "rgba(255,190,100,.14)");
@@ -136,7 +152,26 @@ export function drawVillageLife(c, t, left, right) {
 
 export function drawTrees(c, t, left, right) {
   for (let x = Math.floor(left / 320) * 320 + 40; x < right; x += 320) {
-    for (let k = 0; k < 3; k++) { const y = 400 + k * 55, w = 45 + k * 20, d = Math.sin(t * 1.1 + x + k * 0.7) * (5 - k * 1.5); poly(c, [[x + d, y - 85], [x + w, y + 25], [x - w, y + 25]], "#1d5145"); poly(c, [[x + d, y - 85], [x + d + w * 0.35, y - 45], [x + d - w * 0.35, y - 45]], "#dfeaff"); for (let j = 0; j < 7; j++) { const lx = x - w * 0.8 + j * w * 0.27, ly = y + Math.sin(j) * 9 + 8 + Math.sin(t * 1.3 + x + j) * 1.5; glow(c, lx, ly, 11, "rgba(255,220,120,.8)"); ell(c, lx, ly, 3, 3, ["#ffe08a", "#ff7b7b", "#8fe0ff"][j % 3]); } }
+    ell(c, x, 558, 70, 10, "rgba(20,25,60,.25)");
+    rr(c, x - 10, 520, 20, 40, 4, "#6a3f22", "#3f2212");
+    // Bottom tier first, so each upper tier overlaps the one below
+    for (let k = 2; k >= 0; k--) {
+      const y = 400 + k * 55, w = 45 + k * 20, d = Math.sin(t * 1.1 + x + k * 0.7) * (5 - k * 1.5);
+      c.beginPath(); c.moveTo(x + d, y - 85); c.lineTo(x + w, y + 22);
+      for (let j = 1; j <= 5; j++) { const px = x + w - (j * w * 2) / 5; c.quadraticCurveTo(px + w / 5, y + 38, px, y + 22); }
+      c.closePath(); c.fillStyle = grad(c, y - 85, y + 35, "#2f7560", "#123a37"); c.fill();
+      poly(c, [[x + d, y - 85], [x + d + w * 0.38, y - 42], [x + d + w * 0.14, y - 49], [x + d, y - 38], [x + d - w * 0.16, y - 50], [x + d - w * 0.38, y - 42]], "#eef5ff");
+      [-0.72, 0.72].forEach((m) => ell(c, x + w * m, y + 17, w * 0.17, 4, "#dfeaff"));
+      for (let j = 0; j < 4; j++) {
+        const lx = x - w * 0.6 + j * w * 0.4, ly = y + Math.sin((j / 3) * Math.PI) * 8 + 8;
+        glow(c, lx, ly, 8, "rgba(255,220,120,.7)");
+        ell(c, lx, ly, 2.5, 2.5, "#ffe08a");
+      }
+    }
+    // Star on top
+    const sx = x + Math.sin(t * 1.1 + x) * 5;
+    glow(c, sx, 312, 24, "rgba(255,215,90,.85)");
+    poly(c, Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5, r = i % 2 ? 4.5 : 11; return [sx + Math.sin(a) * r, 312 - Math.cos(a) * r]; }), "#ffe27a", "#c9921f");
   }
 }
 
@@ -264,9 +299,75 @@ export function drawJalebi(c, x, y, t, crispy, s = 1) {
   c.restore();
 }
 
+// Shared by the alcove and its roof, so they move together.
+const ALCOVE = { x: 95, y: 303, r: 63, floor: 500 };
+const MOM_ROOF = { overhang: 4, drop: 28, rise: 36, ridge: 0.55, scallops: 6, lanternInset: 14 };
+
+export function drawTinyRoof(c, t, at = ALCOVE, style = MOM_ROOF) {
+  const half = at.r + style.overhang, eave = at.y - at.r + style.drop;
+  const peak = eave - style.rise, top = half * style.ridge;
+  const left = at.x - half, right = at.x + half;
+
+  // Wooden roof
+  poly(c, [[left, eave], [at.x - top, peak], [at.x + top, peak], [right, eave]], "#6b3b1e", "#4a2818");
+
+  // Snow with a soft scalloped edge
+  const step = (half * 2 - 6) / style.scallops;
+  c.beginPath();
+  c.moveTo(left + 3, eave - 8);
+  c.lineTo(at.x - top, peak - 4);
+  c.lineTo(at.x + top, peak - 4);
+  c.lineTo(right - 3, eave - 8);
+  for (let i = 1; i <= style.scallops; i++) {
+    const x = right - 3 - step * i;
+    c.quadraticCurveTo(x + step / 2, eave + 3, x, eave - 8);
+  }
+  c.fillStyle = "#f4f8ff";
+  c.fill();
+
+  // Two little orange lanterns
+  [left + style.lanternInset, right - style.lanternInset].forEach((x, i) => {
+    const sway = Math.sin(t * 1.6 + i * 1.8) * 2, lx = x + sway, ly = eave + 18;
+    line(c, [x, eave, lx, ly - 8], "#53331f", 2);
+    glow(c, lx, ly, 30 + Math.sin(t * 7 + i) * 3, "rgba(255,135,30,.6)");
+    poly(c, [[lx - 6, ly - 8], [lx + 6, ly - 8], [lx + 9, ly], [lx + 6, ly + 9], [lx - 6, ly + 9], [lx - 9, ly]], "#ff8c1a", "#8a4a20");
+    ell(c, lx, ly + 1, 3, 5, "#ffe0a0");
+  });
+}
+
+export function drawChotuShelter(c, t, x, headY, footY) {
+  const half = 52, eave = headY - 26, peak = eave - 38;
+
+  // Wooden posts with little snow mounds
+  [-1, 1].forEach((k) => {
+    const px = x + k * (half - 6);
+    rr(c, px - 4, eave, 8, footY - eave, 3, "#8a5a32", "#4b2a16");
+    ell(c, px, footY, 11, 4, "#e8f0ff");
+  });
+
+  // Snowy gable, like the houses behind
+  poly(c, [[x - half - 10, eave + 2], [x, peak], [x + half + 10, eave + 2]], "#f4f8ff", "#b8c9e6");
+  poly(c, [[x - half + 10, eave - 2], [x, peak + 13], [x + half - 10, eave - 2]], "#7c3b2b");
+
+  // Red and cream awning, like the bakery
+  for (let i = 0; i < 7; i++) ell(c, x - 45 + i * 15, eave + 3, 8, 7, i % 2 ? "#fff2df" : "#c3193a");
+  rr(c, x - half - 4, eave - 3, half * 2 + 8, 6, 3, "#f4f8ff");
+
+  // Orange lanterns, out near the posts so his face stays clear
+  [-1, 1].forEach((k, i) => {
+    const lx = x + k * 34 + Math.sin(t * 1.6 + i * 1.8) * 1.5, ly = eave + 21;
+    line(c, [x + k * 34, eave + 6, lx, ly - 7], "#53331f", 1.5);
+    glow(c, lx, ly, 24 + Math.sin(t * 7 + i) * 2, "rgba(255,135,30,.55)");
+    rr(c, lx - 5, ly - 7, 10, 14, 5, "#ff8c1a", "#8a4a20");
+    ell(c, lx, ly, 2, 4, "#ffe0a0");
+  });
+}
+
 export function drawAlcove(c, t) {
-  c.beginPath(); c.moveTo(32, 500); c.lineTo(32, 303); c.arc(95, 303, 63, Math.PI, 0); c.lineTo(158, 500); c.fillStyle = "#6b3422"; c.fill(); c.strokeStyle = "#d9a066"; c.lineWidth = 8; c.stroke();
-  glow(c, 95, 390, 90, `rgba(255,170,60,${0.6 + Math.sin(t * 9) * 0.06})`);
+  const { x, y, r, floor } = ALCOVE;
+  c.beginPath(); c.moveTo(x - r, floor); c.lineTo(x - r, y); c.arc(x, y, r, Math.PI, 0); c.lineTo(x + r, floor); c.fillStyle = "#6b3422"; c.fill(); c.strokeStyle = "#d9a066"; c.lineWidth = 8; c.stroke();
+  glow(c, x, y + 87, 90, `rgba(255,170,60,${0.6 + Math.sin(t * 9) * 0.06})`);
+  drawTinyRoof(c, t);
 }
 
 export function drawKadhai(c, t, G) {
@@ -365,9 +466,33 @@ export function drawGramophone(c, t) {
   }
 }
 
+const TAPRI_ROOF = {
+  eaves: [-188, 92, 245], ridge: [-150, 55, 190], snow: [-188, 92, 236],
+  lanterns: [-126, 30],
+};
+
+function drawSnowRoof(c, roof, t) {
+  const [left, right, base] = roof.eaves;
+  const [ridgeLeft, ridgeRight, ridgeY] = roof.ridge;
+  const [snowLeft, snowRight, snowY] = roof.snow;
+  poly(c, [[left, base], [ridgeLeft, ridgeY + 5], [ridgeRight, ridgeY + 5], [right, base]], "#6b3b1e", "#4a2818");
+  poly(c, [[snowLeft, snowY], [ridgeLeft, ridgeY], [ridgeRight, ridgeY], [snowRight, snowY], [right - 30, snowY - 11], [right - 67, snowY - 4], [right - 112, snowY - 12], [right - 157, snowY - 4], [left + 38, snowY - 12]], "#f4f8ff");
+  line(c, [left + 10, base - 7, right - 10, base - 7], "#d9e5f0", 4);
+  roof.lanterns.forEach((x, i) => {
+    const sway = Math.sin(t * 1.6 + i * 1.8) * 2;
+    line(c, [x, snowY - 1, x + sway, snowY + 18], "#53331f", 2);
+    glow(c, x + sway, snowY + 30, 31, "rgba(255,145,45,.48)");
+    c.save(); c.translate(x + sway, snowY + 30);
+    poly(c, [[-9, -9], [-7, -15], [7, -15], [9, -9], [7, 10], [-7, 10]], "#f28a32", "#8a4a20");
+    line(c, [-5, -5, -5, 6], "rgba(255,225,160,.8)", 1.5);
+    ell(c, 0, 0, 3, 6, "#fff0ad"); c.restore();
+  });
+}
+
 export function drawTapri(c, t, G) {
   if (G.tapri && G.kind) glow(c, -40, 400, 260, "rgba(255,200,80,.6)");
   rr(c, -165, 225, 250, 260, 6, "#5b3220"); for (let x = -140; x < 85; x += 38) line(c, [x, 232, x, 470], "#452214", 3);
+  drawSnowRoof(c, TAPRI_ROOF, t);
   [-172, 80].forEach((x) => rr(c, x, 205, 16, 440, 4, "#8a5a32", "#4b2a16"));
   drawChaiWallah(c, t, G);
   // counter, angeethi, patila, jars, kulhads
