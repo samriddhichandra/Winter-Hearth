@@ -19,6 +19,79 @@ The game pairs Indian winter comfort food and street-stall rituals with snowy vi
 
 ## Core Gameplay & Interactive Features
 
+## Player Guide: From First Shift to Winter Keepsake
+
+This section describes the complete player-facing loop, including the HUD, orders, daily goals, progression, letters, and postcard studio.
+
+### Starting and running a shift
+
+Choose **Start Shift** on the opening screen. The opening screen shows your current day, lifetime-coin rank, and that day’s goal. A shift is timed; the HUD shows the remaining seconds, purse, combo, recipe book, Family Letters, postcard camera, sound control, and (while playing) a goal progress bar and current generated audio station. When time runs out, the day summary reports stars, orders served, goal status, coin breakdown, best combo, purse total, and badge progress. Buy upgrades or decor there, then choose **Start Next Day**.
+
+The scene is pointer-friendly on desktop and touch screens. Tap a villager to select their order. The lower cooking panel displays the stall, recipe, three illustrated steps, and the currently available action. Complete the steps in order, then press **Serve**. The game also has a double-tap **Reset progress** control on the opening screen; the second tap confirms erasing this browser’s saved progress.
+
+### All recipes and cooking steps
+
+The Recipe Book lists every recipe, its three steps, and the lifetime number served. Bakery and chai-tapri orders share the customer queue and the same serve flow.
+
+| Stall | Recipe | Step 1 | Step 2 | Step 3 |
+| --- | --- | --- | --- | --- |
+| Chai Tapri | Adrak Masala Chai | Crush ginger | Boil chai | Pour in kulhad |
+| Chai Tapri | Warm Bun Maska | Slice soft bun | Toast golden | Slather maska |
+| Chai Tapri | Gajar Ka Halwa | Grate carrots | Simmer in ghee | Top with nuts |
+| Winter Bakery | Peppermint cocoa | Pick a mug | Pour cocoa | Marshmallows |
+| Winter Bakery | Snowberry waffle | Pour batter | Cook golden | Add berries |
+| Winter Bakery | Cinnamon gingerbread | Cut the dough | Bake | Ice it |
+| Winter Bakery | Roasted chestnuts | Score shells | Roast | Paper cone |
+| Winter Bakery | Spiced apple cider | Pick a glass | Simmer cider | Add cinnamon |
+
+The middle step is the cook/timing step. On a pointer or touch screen, press and hold it, then release. A hold between 0.65 and 0.95 seconds earns the perfect-cook bonus; keyboard-generated clicks and other non-pointer activations advance the step without a hold. Upgrades can change preparation speed and customer patience. Once all three steps are complete, serve the guest; a serving action may be followed by **Sprinkle Magic** when available.
+
+### Rewards, combos, and daily goals
+
+Successful service earns coins. Guest mood can add tips, a perfect middle-step hold adds a bonus, and the fairy-lights upgrade adds coins to each order. Consecutive successful orders raise the combo; the displayed reward multiplier caps at x5. A combo break resets the streak. The shift summary separates base coins, tips, perfect bonuses, goal chest, today’s total, and the purse.
+
+Daily goals alternate by day: odd days ask for a target number of served guests; even days ask for a target best combo. Goals scale with day up to their configured caps. Completing the goal opens a +30 coin chest and lights the snow-fort lanterns. The target and progress are visible during the shift. Village Rush speeds up arrivals in the last 20 seconds; serving four guests during that rush unlocks **Rush Hour Hero**.
+
+There are four persistent badges: **Combo Master** (reach x5), **Santa’s Favorite** (finish three Santa orders), **Purr-fect Host** (pet the cat five times), and **Rush Hour Hero** (serve four guests in one rush). The opening screen shows a lifetime-coin rank: Novice Baker, Hearth Keeper, or Winter Legend. Your rank is based on lifetime coins, not the current purse.
+
+### Jalebi, village details, and small interactions
+
+Maa’s jalebi is a separate pointer-drawn batch activity. Trace the circular path around the kadhai before its four-second timer ends. A full turn produces a crispy batch with a larger reward; completed batches can be delivered to a waiting guest. The village also includes Chotu’s animated kite, a snow-fort, passing toy train, sleeping cat, snowman, family reactions, and visiting woodland guests. Petting the cat contributes to its badge. Decorations bought between days can change the scene or family wardrobe.
+
+### Shop: permanent upgrades and decor
+
+Use coins in the between-day shop. Gameplay upgrades are permanent purchases and can only be bought once:
+
+| Upgrade | Cost | Effect |
+| --- | ---: | --- |
+| Turbo Griddle & Oven | 60 | Instant prep and faster cooking |
+| Festive Fairy Lights | 90 | +5 coins on every order |
+| Peppermint Whip | 70 | Customers wait longer |
+
+Wardrobe and decor items are bought once and can be equipped again later. Berry coat & beret costs 40, Snow princess coat 75, Candy-cane pillars 50, and Frosty helper 85. The coat options change the family outfit; the pillars and helper change village decor. The shop labels each item Owned, Equip, or Equipped and disables purchases you cannot yet afford.
+
+### Family Letters: collecting and reading notes
+
+Open **Family Letters** from the envelope button. The journal shows all eight possible notes, a collected/total count, colored progress dots, and sealed-envelope placeholders for notes that have not arrived. Notes are persistent keepsakes and are saved with your browser progress.
+
+Letters are chance-based rewards from serving guests with high remaining mood. Be kind and quick: a happy guest may leave one of the notes. The eight notes are **A warm welcome** (A traveler passing through), **Snow day joy** (Little Tara), **A taste of home** (Mrs. Mehra), **After a long shift** (The night watchman), **Sweet memories** (The school children), **Kindness remembered** (Old Bina Aunty), **A brave hello** (A shy little visitor), and **With love** (The whole valley). The journal’s count and progress dots show what has arrived; uncollected notes remain sealed.
+
+### Capture a Winter Memory: postcard studio
+
+Select the camera button to open **Craft Your Winter Postcard**. The game pauses while the studio is open and resumes in its previous pause state when closed. The studio captures the current village canvas for the card front and places it inside a designed, printable-looking postcard.
+
+Customize the card with four stamp/theme treatments: **Golden Hour**, **Snowfall Memories**, **Little Diya Wishes**, or **Moonlit Winter**. Set a sender (up to 28 characters), choose a recipient (My Family, A Best Friend, Someone I Miss, Myself, or Custom name), and enter a custom recipient (up to 36 characters) when selected. Choose a comfort tag—Adrak Masala Chai, Crispy Jalebi, Warm Cocoa, or Snowy Stargazing—and edit the dedication. **Write a little wish for me** fills the dedication with a generated wish. Any collected visitor note in **Best visitor notes** can be selected to use its text as the dedication.
+
+The live preview shows the illustrated front and back; use **Flip to the back** / **Turn to the front** to inspect both sides. A long dedication is wrapped across the card, with the opening lines on the front and the full text on the reverse. Mouse movement gives the preview a subtle tilt where motion is allowed. Choose **Download Keepsake Postcard** to download the displayed front as `winter-hearth-postcard.png`, rendered at 2400×1600 pixels. The export includes the scene and current customization. If a browser blocks or fails the download, the studio displays a retry message.
+
+### Sound and accessibility
+
+The sound button toggles generated browser audio. The gramophone cycles through **Pahadi Santoor**, **Rain & Fireplace**, and **Sleigh & Tabla**. Sound is synthesized with Web Audio rather than bundled recordings; browser interaction may be needed before audio starts. The game respects reduced-motion preferences for selected ambient and postcard preview animations. HUD and dialog buttons include accessible labels, and dialogs can be closed with Escape.
+
+### Saving and reset behavior
+
+Progress is stored locally in the browser under `winter-hearth-save-v1`: purse, day, purchased upgrades and decor, outfit selections, badges, lifetime service counts, and collected letter IDs. It is not a server account and does not automatically sync between browsers or devices. Active shift timers and a full in-progress shift are not saved as a resumable session. Invalid or unavailable browser storage falls back to a fresh bank. Use the opening screen’s two-step **Reset progress** control to clear the local game progress.
+
 ### Cook, serve, and keep the queue moving
 
 Players select waiting villagers and complete three recipe steps. The middle cooking step has a timing window: holding it for roughly 0.65–0.95 seconds marks a perfect cook. Finish the order and serve it before the guest’s mood runs out. Orders come from two connected fronts: Papa’s chai tapri and Didi’s winter bakery, with Maa’s jalebi batch as a separate pointer-drawn mini-game.
