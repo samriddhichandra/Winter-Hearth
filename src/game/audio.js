@@ -35,6 +35,10 @@ export function createAudioEngine({ onMutedChange } = {}) {
   };
   const playPour = () => { [392, 494, 587].forEach((f, i) => playTone(f, 0.6, i * 0.3, "sine", 0.05)); playSizzle(0.9); };
   const playWhistle = () => { [523, 659].forEach((frequency, i) => playTone(frequency, 1.15, i * 0.16, "sine", 0.075)); };
+  const playWindChimes = () => [1047, 1319, 1568, 1976, 1760].forEach((f, i) => playTone(f, 1.1, i * 0.12, "sine", 0.035));
+  const playOwlHoot = () => { playTone(523, 0.45, 0, "sine", 0.045); playTone(392, 0.7, 0.35, "sine", 0.04); };
+  const playPupBark = () => { playTone(360, 0.09, 0, "triangle", 0.035); playTone(480, 0.12, 0.11, "triangle", 0.03); };
+  const playLanternLaunch = () => [587, 784, 988, 1175].forEach((f, i) => playTone(f, 0.7, i * 0.1, "sine", 0.035));
   const playCameraShutter = () => {
     const ctx = getContext(); if (!ctx || muted) return;
     try {
@@ -47,7 +51,7 @@ export function createAudioEngine({ onMutedChange } = {}) {
     [1568, 2093, 2637].forEach((frequency, i) => playTone(frequency, 0.8, 0.04 + i * 0.12, "sine", 0.045));
   };
   return {
-    playTone, playBells, playSizzle, playPour, playWhistle, playCameraShutter,
+    playTone, playBells, playSizzle, playPour, playWhistle, playCameraShutter, playWindChimes, playOwlHoot, playPupBark, playLanternLaunch,
     setStation(value) { station = Math.max(0, Math.min(2, value | 0)); return station; },
     playStationBeat(selectedStation = station, index = 0) {
       const frequency = TUNE[index % TUNE.length];

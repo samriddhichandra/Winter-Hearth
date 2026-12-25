@@ -11,10 +11,13 @@ function StorybookWinterHearthContent() {
   const cv = useRef(null);
   const [muted, setMuted] = useState(false);
   const { ui, api } = useGameEngine(cv, setMuted);
-  const [book, setBook] = useState(false), [lettersOpen, setLettersOpen] = useState(false), [sure, setSure] = useState(false);
+  const [book, setBook] = useState(false), [lettersOpen, setLettersOpen] = useState(false), [shopOpen, setShopOpen] = useState(false), [sure, setSure] = useState(false);
   const [postcard, setPostcard] = useState(false), [sender, setSender] = useState("Hearth Keeper"), [recipient, setRecipient] = useState("My Family"), [customRecipient, setCustomRecipient] = useState(""), [comfort, setComfort] = useState("☕ Adrak Masala Chai"), [theme, setTheme] = useState("Golden Hour"), [dedication, setDedication] = useState("May our little hearth keep every winter night warm.");
   const pauseBeforePostcard = useRef(false);
+  const pauseBeforeShop = useRef(false);
   const openBook = (on) => { t0.current = 0; setPress(false); setBook(on); api.current.pause(on); };
+  const openShop = () => { pauseBeforeShop.current = api.current.isPaused?.() || false; api.current.pause(true); setShopOpen(true); };
+  const closeShop = () => { setShopOpen(false); api.current.pause(pauseBeforeShop.current); };
   const openPostcard = () => { pauseBeforePostcard.current = api.current.isPaused?.() || false; api.current.pause(true); setPostcard(true); };
   const closePostcard = () => { setPostcard(false); api.current.pause(pauseBeforePostcard.current); };
   useEffect(() => { if (!postcard) return; const onKey = (event) => { if (event.key === "Escape") closePostcard(); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [postcard]);
@@ -44,6 +47,7 @@ function StorybookWinterHearthContent() {
         </div>
         <div className="game-actions flex gap-1">
           <button aria-label="Recipe book" className={pill} style={frost} onClick={() => openBook(true)}>📖</button>
+          <button aria-label="Go to shop" title="Browse wardrobe and upgrades" className={pill} style={frost} onClick={openShop}>Shop</button>
           <button aria-label="Family Letters" className={pill + " relative"} style={frost} onClick={() => setLettersOpen(true)}>💌{ui.newLetter && <span className="absolute right-0 top-0 h-2 w-2 rounded-full" style={{ background: "#ffd257" }} />}</button>
           <div className={pill} style={frost}>⏱ {Math.ceil(ui.time)}s</div>
           <button title="Capture a Winter Memory" aria-label="Capture a Winter Memory" className={pill} style={frost} onClick={openPostcard}>📷</button>
@@ -105,12 +109,21 @@ function StorybookWinterHearthContent() {
                 <div className="grid grid-cols-2 gap-1 mb-3">
                   {BADGES.map(([id, name, how]) => <div key={id} className="rounded-xl p-1 text-xs" style={{ border: "2px solid #e6b654", background: ui.badges?.[id] ? "#ffe9a8" : "#fff", opacity: ui.badges?.[id] ? 1 : 0.55 }}><b className="block">{ui.badges?.[id] ? "🏅" : "🔒"} {name}</b>{how}</div>)}
                 </div>
-                <Suspense fallback={null}><ShopModal ui={ui} onBuy={(id, cost) => api.current.buy(id, cost)} onDecor={(id, cost) => api.current.decor(id, cost)} /></Suspense>
+                <button onClick={openShop} className="px-5 py-2 mb-3 rounded-full font-bold" style={{ background: "#ffe3a3", border: "2px solid #e6b654" }}>Visit the Shop</button>
                 </>
             )}
             <button onClick={() => api.current.start()} className="px-8 py-3 rounded-full text-lg font-bold text-white" style={{ background: "#b3152f" }}>{ui.phase === "start" ? "Start Shift" : "Start Next Day"}</button>
             {ui.phase === "start" && <button className="block mx-auto mt-2 text-xs underline opacity-70" onClick={() => { if (sure) api.current.reset(); setSure(!sure); }}>{sure ? "Tap again to erase all progress" : "Reset progress"}</button>}
           </div>
+        </div>
+      )}
+      {shopOpen && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center p-3" style={{ background: "rgba(8,12,34,.65)" }}>
+          <section role="dialog" aria-modal="true" aria-label="Wardrobe and shop" className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-3xl p-4 shadow-2xl" style={{ background: "#fff7e8", border: "4px solid #e6b654", color: "#5a1b1b" }}>
+            <button autoFocus onClick={closeShop} aria-label="Close shop" className="sticky top-0 float-right rounded-full px-3 py-1 font-bold" style={{ background: "#f1dfc1" }}>Close ×</button>
+            <h2 className="mb-3 pr-16 text-2xl font-bold">Wardrobe &amp; Shop</h2>
+            <Suspense fallback={<p>Loading shop…</p>}><ShopModal ui={ui} onBuy={(id, cost) => api.current.buy(id, cost)} onDecor={(id, cost) => api.current.decor(id, cost)} /></Suspense>
+          </section>
         </div>
       )}
       {book && <Suspense fallback={null}><RecipeModal open={book} onClose={() => openBook(false)} served={ui.life?.served} /></Suspense>}

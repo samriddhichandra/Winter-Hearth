@@ -13,3 +13,14 @@ export function resetActiveOrder(state) {
 
 export function comboCoins(base, combo) { return base + (Math.min(combo, 5) - 1) * 5; }
 export function dailyGoalProgress(state, goal) { return Math.min(state?.[goal.key] || 0, goal.need); }
+
+export function perfectHoldWindow(kind, tapri, upgrades = {}) {
+  if (tapri && upgrades.upg_copper_samovar) return [0.55, 1.05];
+  if (!tapri && upgrades.upg_stone_hearth_oven) return [0.45, 0.8];
+  return [0.65, 0.95];
+}
+
+export function isPerfectHold(elapsed, kind, tapri, upgrades = {}) {
+  const [min, max] = perfectHoldWindow(kind, tapri, upgrades);
+  return elapsed >= min && elapsed <= max;
+}
