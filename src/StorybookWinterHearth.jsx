@@ -7,6 +7,7 @@ const ShopModal = lazy(() => import("./components/ShopModal.jsx"));
 const PostcardStudio = lazy(() => import("./components/PostcardStudio.jsx"));
 const LettersModal = lazy(() => import("./components/LettersModal.jsx"));
 import { RECIPES, goalFor, BADGES, rankFor } from "./game/constants.js";
+import { getWorldById } from "./game/worldsData.js";
 function StorybookWinterHearthContent() {
   const cv = useRef(null);
   const [muted, setMuted] = useState(false);
@@ -15,6 +16,12 @@ function StorybookWinterHearthContent() {
   const [postcard, setPostcard] = useState(false), [sender, setSender] = useState("Hearth Keeper"), [recipient, setRecipient] = useState("My Family"), [customRecipient, setCustomRecipient] = useState(""), [comfort, setComfort] = useState("☕ Adrak Masala Chai"), [theme, setTheme] = useState("Golden Hour"), [dedication, setDedication] = useState("May our little hearth keep every winter night warm.");
   const pauseBeforePostcard = useRef(false);
   const pauseBeforeShop = useRef(false);
+  const startCardRef = useRef(null);
+  const dragOffset = useRef(null);
+  const resizeOffset = useRef(null);
+  const [startCardPosition, setStartCardPosition] = useState(null);
+  const [startCardSize, setStartCardSize] = useState(null);
+  const [startCardHidden, setStartCardHidden] = useState(false);
   const openBook = (on) => { t0.current = 0; setPress(false); setBook(on); api.current.pause(on); };
   const openShop = () => { pauseBeforeShop.current = api.current.isPaused?.() || false; api.current.pause(true); setShopOpen(true); };
   const closeShop = () => { setShopOpen(false); api.current.pause(pauseBeforeShop.current); };
@@ -28,6 +35,49 @@ function StorybookWinterHearthContent() {
     const held = (performance.now() - t0.current) / 1000; t0.current = 0; setPress(false);
     api.current.step(held >= 0.65 && held <= 0.95);
   };
+  const beginCardDrag = (event) => {
+    if (event.button !== 0) return;
+    const card = startCardRef.current;
+    const parent = card?.parentElement;
+    if (!card || !parent) return;
+    const cardRect = card.getBoundingClientRect();
+    const parentRect = parent.getBoundingClientRect();
+    dragOffset.current = { x: event.clientX - cardRect.left, y: event.clientY - cardRect.top, parentRect };
+    setStartCardPosition({ x: cardRect.left - parentRect.left, y: cardRect.top - parentRect.top });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+  const moveCardDrag = (event) => {
+    if (!dragOffset.current) return;
+    const { x, y, parentRect } = dragOffset.current;
+    const card = startCardRef.current;
+    if (!card) return;
+    setStartCardPosition({
+      x: Math.max(0, Math.min(event.clientX - parentRect.left - x, parentRect.width - card.offsetWidth)),
+      y: Math.max(0, Math.min(event.clientY - parentRect.top - y, parentRect.height - card.offsetHeight)),
+    });
+  };
+  const endCardDrag = () => { dragOffset.current = null; };
+  const beginCardResize = (event) => {
+    if (event.button !== 0) return;
+    const card = startCardRef.current;
+    if (!card) return;
+    resizeOffset.current = { x: event.clientX, y: event.clientY, width: card.offsetWidth, height: card.offsetHeight };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const moveCardResize = (event) => {
+    if (!resizeOffset.current) return;
+    const { x, y, width, height } = resizeOffset.current;
+    const parent = startCardRef.current?.parentElement;
+    if (!parent) return;
+    setStartCardSize({
+      width: Math.max(240, Math.min(width + event.clientX - x, parent.clientWidth)),
+      height: Math.max(170, Math.min(height + event.clientY - y, parent.clientHeight)),
+    });
+  };
+  const endCardResize = () => { resizeOffset.current = null; };
 
 
 
@@ -36,6 +86,7 @@ function StorybookWinterHearthContent() {
   const recipe = RECIPES[ui.kind];
   const goal = goalFor(ui.day), progress = Math.min(ui[goal.key] || 0, goal.need);
   const stars = ui.score >= 250 ? 3 : ui.score >= 130 ? 2 : ui.score >= 45 ? 1 : 0;
+  const world = getWorldById(ui.activeWorld);
 
   return (
     <div className="winter-hearth relative w-full overflow-hidden select-none" style={{ height: "100vh", minHeight: "100dvh", fontFamily: "Georgia, serif" }}>
@@ -46,6 +97,7 @@ function StorybookWinterHearthContent() {
           <div className={pill} style={{ background: "rgba(30,18,36,.85)", borderColor: "#f3cd7a", color: "#fff3d6", ...(ui.combo >= 3 && { borderColor: "#ffb12b", animation: "flame .5s ease-in-out infinite alternate" }) }}>🔔 Combo x{Math.min(ui.combo, 5)}</div>
         </div>
         <div className="game-actions flex gap-1">
+          <button title="Choose a location" className={pill} style={{ ...frost, borderColor: world.accentColor }} onClick={openShop}>{ui.activeWorld === "station" ? "🚂 Station" : ui.activeWorld === "dallake" ? "Dal Lake" : "❄️ Village"}</button>
           <button aria-label="Recipe book" className={pill} style={frost} onClick={() => openBook(true)}>📖</button>
           <button aria-label="Go to shop" title="Browse wardrobe and upgrades" className={pill} style={frost} onClick={openShop}>Shop</button>
           <button aria-label="Family Letters" className={pill + " relative"} style={frost} onClick={() => setLettersOpen(true)}>💌{ui.newLetter && <span className="absolute right-0 top-0 h-2 w-2 rounded-full" style={{ background: "#ffd257" }} />}</button>
@@ -99,7 +151,13 @@ function StorybookWinterHearthContent() {
       )}
       {ui.phase !== "play" && (
         <div className={"absolute inset-0 flex justify-center " + (ui.phase === "start" ? "items-end p-2 pb-5 pointer-events-none" : "items-center p-4")} style={{ background: ui.phase === "start" ? "transparent" : "rgba(8,12,34,.45)" }}>
-          <div className={(ui.phase === "start" ? "px-3 py-2" : "p-6") + " pointer-events-auto rounded-3xl text-center max-w-sm w-full shadow-2xl max-h-full overflow-y-auto"} style={{ background: "#fff7e8", border: "4px solid #e6b654", color: "#5a1b1b" }}>
+          {ui.phase === "start" && startCardHidden && <button onClick={() => setStartCardHidden(false)} className="pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 font-bold shadow-lg" style={{ background: "#fff7e8", border: "3px solid #e6b654", color: "#5a1b1b" }}>Open Winter Hearth</button>}
+          {!(ui.phase === "start" && startCardHidden) && <>
+          <div ref={ui.phase === "start" ? startCardRef : null} className={(ui.phase === "start" ? "px-3 py-2" : "p-6") + " pointer-events-auto rounded-3xl text-center max-w-sm w-full shadow-2xl max-h-full overflow-y-auto"} style={{ background: "#fff7e8", border: "4px solid #e6b654", color: "#5a1b1b", ...(ui.phase === "start" ? { position: startCardPosition ? "absolute" : "relative", width: startCardSize?.width, height: startCardSize?.height, maxWidth: "calc(100vw - 1rem)", maxHeight: "calc(100dvh - 1rem)", boxSizing: "border-box", ...(startCardPosition ? { left: startCardPosition.x, top: startCardPosition.y } : {}) } : {}) }}>
+            {ui.phase === "start" && <div className="mb-1 flex items-center justify-between gap-2">
+              <div onPointerDown={beginCardDrag} onPointerMove={moveCardDrag} onPointerUp={endCardDrag} onPointerCancel={endCardDrag} className="flex-1 cursor-grab touch-none select-none text-[10px] font-bold uppercase tracking-widest opacity-55 active:cursor-grabbing" title="Drag to move this panel">Drag panel</div>
+              <button onClick={() => setStartCardHidden(true)} aria-label="Close Winter Hearth panel" title="Close panel" className="rounded-full px-2 text-lg leading-6" style={{ background: "#f1dfc1" }}>×</button>
+            </div>}
             <h1 className="text-3xl font-bold mb-2">{ui.phase === "start" ? "Winter Hearth" : "Day " + ui.day + " done"}</h1>
             {ui.phase === "start" ? <p className="mb-2 text-sm">Tap the glowing step, then serve. Tap a villager to cook their order first.<br />Rank: <b>{rankFor(ui.life?.coins || 0)}</b> ({ui.life?.coins || 0} lifetime coins)<br />Day {ui.day} goal: {goal.label(goal.need)}</p> : (
               <><div className="text-4xl" style={{ color: "#e0a526" }}>{"★".repeat(stars) + "☆".repeat(3 - stars)}</div><p className="my-2">{ui.served} orders served. {ui.chest ? "Goal met, chest opened!" : "Goal missed: " + goal.label(goal.need) + "."}</p>
@@ -114,7 +172,9 @@ function StorybookWinterHearthContent() {
             )}
             <button onClick={() => api.current.start()} className="px-8 py-3 rounded-full text-lg font-bold text-white" style={{ background: "#b3152f" }}>{ui.phase === "start" ? "Start Shift" : "Start Next Day"}</button>
             {ui.phase === "start" && <button className="block mx-auto mt-2 text-xs underline opacity-70" onClick={() => { if (sure) api.current.reset(); setSure(!sure); }}>{sure ? "Tap again to erase all progress" : "Reset progress"}</button>}
+            {ui.phase === "start" && <div onPointerDown={beginCardResize} onPointerMove={moveCardResize} onPointerUp={endCardResize} onPointerCancel={endCardResize} aria-label="Resize panel" title="Drag to resize" className="absolute bottom-1 right-1 h-5 w-5 cursor-nwse-resize touch-none" style={{ background: "linear-gradient(135deg, transparent 48%, #c99a2e 49%, #c99a2e 57%, transparent 58%, transparent 68%, #c99a2e 69%, #c99a2e 77%, transparent 78%)" }} />}
           </div>
+          </>}
         </div>
       )}
       {shopOpen && (
@@ -122,7 +182,7 @@ function StorybookWinterHearthContent() {
           <section role="dialog" aria-modal="true" aria-label="Wardrobe and shop" className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-3xl p-4 shadow-2xl" style={{ background: "#fff7e8", border: "4px solid #e6b654", color: "#5a1b1b" }}>
             <button autoFocus onClick={closeShop} aria-label="Close shop" className="sticky top-0 float-right rounded-full px-3 py-1 font-bold" style={{ background: "#f1dfc1" }}>Close ×</button>
             <h2 className="mb-3 pr-16 text-2xl font-bold">Wardrobe &amp; Shop</h2>
-            <Suspense fallback={<p>Loading shop…</p>}><ShopModal ui={ui} onBuy={(id, cost) => api.current.buy(id, cost)} onDecor={(id, cost) => api.current.decor(id, cost)} /></Suspense>
+            <Suspense fallback={<p>Loading shop…</p>}><ShopModal ui={ui} onBuy={(id, cost) => api.current.buy(id, cost)} onDecor={(id, cost) => api.current.decor(id, cost)} onUnlockWorld={(id) => api.current.unlockWorld(id)} onSelectWorld={(id) => api.current.selectWorld(id)} /></Suspense>
           </section>
         </div>
       )}

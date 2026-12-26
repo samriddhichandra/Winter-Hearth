@@ -1,7 +1,7 @@
 import { TUNE } from "./constants.js";
 
 export function createAudioEngine({ onMutedChange } = {}) {
-  let context = null, master = null, muted = false, station = 0, disposed = false;
+  let context = null, master = null, muted = false, station = 0, disposed = false, worldTimer = null, worldActive = false, worldId = "village";
   const getContext = () => {
     if (disposed || typeof window === "undefined") return null;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -35,6 +35,27 @@ export function createAudioEngine({ onMutedChange } = {}) {
   };
   const playPour = () => { [392, 494, 587].forEach((f, i) => playTone(f, 0.6, i * 0.3, "sine", 0.05)); playSizzle(0.9); };
   const playWhistle = () => { [523, 659].forEach((frequency, i) => playTone(frequency, 1.15, i * 0.16, "sine", 0.075)); };
+  const playTrainAccent = () => { if (muted || !worldActive || disposed) return; playTone(72, 1.4, 0, "triangle", 0.018); playTone(523, 1.2, 0.08, "sine", 0.018); playTone(659, 1.35, 0.2, "sine", 0.014); };
+  const playWaterLap = () => {
+    const ctx = getContext(); if (!ctx || muted) return;
+    try {
+      const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      const duration = 1.6, buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate), samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / samples.length);
+      source.buffer = buffer; filter.type = "lowpass"; filter.frequency.value = 460;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.018, ctx.currentTime + 0.35); gain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(master); source.onended = () => { try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch {} }; source.start();
+    } catch {}
+  };
+  const scheduleWorldAccent = () => {
+    clearTimeout(worldTimer);
+    if (muted || disposed || (worldId !== "station" && worldId !== "dallake")) return;
+    worldTimer = setTimeout(() => {
+      if (worldId === "station") playTrainAccent();
+      else { playWaterLap(); playTone([784, 988, 1175][Math.floor(Math.random() * 3)], 1.8, 0.2, "sine", 0.012); }
+      scheduleWorldAccent();
+    }, worldId === "dallake" ? 8500 : 12500);
+  };
   const playWindChimes = () => [1047, 1319, 1568, 1976, 1760].forEach((f, i) => playTone(f, 1.1, i * 0.12, "sine", 0.035));
   const playOwlHoot = () => { playTone(523, 0.45, 0, "sine", 0.045); playTone(392, 0.7, 0.35, "sine", 0.04); };
   const playPupBark = () => { playTone(360, 0.09, 0, "triangle", 0.035); playTone(480, 0.12, 0.11, "triangle", 0.03); };
@@ -52,6 +73,7 @@ export function createAudioEngine({ onMutedChange } = {}) {
   };
   return {
     playTone, playBells, playSizzle, playPour, playWhistle, playCameraShutter, playWindChimes, playOwlHoot, playPupBark, playLanternLaunch,
+    setWorld(nextWorldId) { worldId = nextWorldId; worldActive = nextWorldId === "station"; scheduleWorldAccent(); },
     setStation(value) { station = Math.max(0, Math.min(2, value | 0)); return station; },
     playStationBeat(selectedStation = station, index = 0) {
       const frequency = TUNE[index % TUNE.length];
@@ -66,8 +88,8 @@ export function createAudioEngine({ onMutedChange } = {}) {
       if (selectedStation === 2) playTone(index % 4 < 2 ? 82 : 123, 0.16, 0, "sine", index % 2 ? 0.06 : 0.11);
     },
     getStation() { return station; },
-    toggleMute() { muted = !muted; try { if (master) master.gain.value = muted ? 0 : 1; } catch {} onMutedChange?.(muted); return muted; },
+    toggleMute() { muted = !muted; try { if (master) master.gain.value = muted ? 0 : 1; } catch {} scheduleWorldAccent(); onMutedChange?.(muted); return muted; },
     resume() { getContext(); },
-    dispose() { disposed = true; try { context?.close()?.catch?.(() => {}); } catch {} context = master = null; },
+    dispose() { disposed = true; clearTimeout(worldTimer); try { context?.close()?.catch?.(() => {}); } catch {} context = master = null; },
   };
 }

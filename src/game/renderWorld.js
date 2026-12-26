@@ -1,6 +1,8 @@
 ﻿import { ell, rr, poly, line, glow, grad, snowCap, bow, drawFood } from "./canvasPrimitives.js";
 import { drawChaiWallah } from "./renderCharacters.js";
 import { OUTFITS, BK, TX, BX, SEATS, clamp, mix, goalFor, CAT_PATH, KX, KY, BATCH, PERCH, lerp } from "./constants.js";
+import { drawStationStaticLayer, drawStationDynamicLayer } from "./renderStationWorld.js";
+import { drawDalLakeStaticLayer, drawDalLakeDynamicLayer } from "./renderDalLakeWorld.js";
 
 // With t: animated sky, aurora and smoke. Without t: the static village, on a transparent layer.
 export function drawStars(c, t, x, y, spread) {
@@ -179,6 +181,12 @@ export function drawStaticBackground(c, W, H, s, ox, oy) {
   c.restore();
 }
 
+export function drawWorldStaticBackground(c, W, H, s, ox, oy, state = {}) {
+  if (state.activeWorld === "station") drawStationStaticLayer(c, W, H, { s, ox, oy, ...state });
+  else if (state.activeWorld === "dallake") drawDalLakeStaticLayer(c, W, H, { s, ox, oy, ...state });
+  else drawStaticBackground(c, W, H, s, ox, oy);
+}
+
 export function drawBackground(c, W, H, s, ox, oy, day = 1, t) {
   const left = -ox / s - 50, right = (W - ox) / s + 50;
   if (t !== undefined) {
@@ -221,6 +229,12 @@ export function drawBackground(c, W, H, s, ox, oy, day = 1, t) {
     return;
   }
   drawStaticBackground(c, W, H, s, ox, oy);
+}
+
+export function drawWorldDynamicBackground(c, W, H, s, ox, oy, day, t, state = {}) {
+  if (state.activeWorld === "station") drawStationDynamicLayer(c, W, H, t, { s, ox, oy, ...state });
+  else if (state.activeWorld === "dallake") drawDalLakeDynamicLayer(c, W, H, t, { s, ox, oy, ...state });
+  else drawBackground(c, W, H, s, ox, oy, day, t);
 }
 export function drawVillageLife(c, t, left, right) {
   const step = 190;
@@ -1373,11 +1387,11 @@ export function drawKadhai(c, t, G) {
   // Brass rim, hot bubbling ghee surface & shimmering oil ripples
   ell(c, KX, KY, 40, 10, "#c79232", "#69410d");
   ell(c, KX, KY, 33, 7, grad(c, KY - 7, KY + 7, "#ffbe3b", "#d9820f"));
-  const ripple = (t * 0.7) % 1;
+  const ripple = ((t * 0.7) % 1 + 1) % 1;
   c.strokeStyle = `rgba(255, 242, 180, ${0.42 * (1 - ripple)})`;
   c.lineWidth = 1.2;
   c.beginPath();
-  c.ellipse(KX, KY, 8 + ripple * 22, 2 + ripple * 4.5, 0, 0, Math.PI * 2);
+  c.ellipse(KX, KY, Math.max(0.1, 8 + ripple * 22), Math.max(0.1, 2 + ripple * 4.5), 0, 0, Math.PI * 2);
   c.stroke();
 
   // Rising aromatic ghee & saffron steam
