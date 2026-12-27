@@ -97,7 +97,7 @@ function StorybookWinterHearthContent() {
           <div className={pill} style={{ background: "rgba(30,18,36,.85)", borderColor: "#f3cd7a", color: "#fff3d6", ...(ui.combo >= 3 && { borderColor: "#ffb12b", animation: "flame .5s ease-in-out infinite alternate" }) }}>🔔 Combo x{Math.min(ui.combo, 5)}</div>
         </div>
         <div className="game-actions flex gap-1">
-          <button title="Choose a location" className={pill} style={{ ...frost, borderColor: world.accentColor }} onClick={openShop}>{ui.activeWorld === "station" ? "🚂 Station" : ui.activeWorld === "dallake" ? "Dal Lake" : "❄️ Village"}</button>
+          <button title="Choose a location" className={pill} style={{ ...frost, borderColor: world.accentColor }} onClick={openShop}>{ui.activeWorld === "station" ? "🚂 Station" : ui.activeWorld === "dallake" ? "Dal Lake" : ui.activeWorld === "houseboat" ? "Royal Salon" : "❄️ Village"}</button>
           <button aria-label="Recipe book" className={pill} style={frost} onClick={() => openBook(true)}>📖</button>
           <button aria-label="Go to shop" title="Browse wardrobe and upgrades" className={pill} style={frost} onClick={openShop}>Shop</button>
           <button aria-label="Family Letters" className={pill + " relative"} style={frost} onClick={() => setLettersOpen(true)}>💌{ui.newLetter && <span className="absolute right-0 top-0 h-2 w-2 rounded-full" style={{ background: "#ffd257" }} />}</button>
@@ -116,7 +116,7 @@ function StorybookWinterHearthContent() {
       {ui.phase === "play" && <div className="absolute top-[6.25rem] left-1/2 -translate-x-1/2 rounded-full px-2 py-1 text-[10px] font-bold pointer-events-none" style={{ background: "rgba(30,18,36,.72)", border: "1px solid rgba(243,205,122,.65)", color: "rgba(255,243,214,.88)" }}>♫ {[["Pahadi Santoor", "Santoor"], ["Rain & Fireplace", "Fireplace"], ["Sleigh & Tabla", "Sleigh & Tabla"]][ui.station || 0][1]}</div>}
       {ui.phase === "play" && (
         <div className="cook-panel absolute bottom-2 left-2 right-2 mx-auto max-w-md rounded-3xl px-3 pb-2 pt-3 text-center backdrop-blur-md shadow-2xl" style={{ height: 198, background: "rgba(255,247,232,.93)", border: "3px solid #e6b654", color: "#5a1b1b" }}>
-          {recipe && <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 text-xs font-bold" style={{ background: ui.tapri ? "#ffcf7a" : "#f6d5dc", border: "2px solid #e6b654" }}>{ui.tapri ? "☕ Chai Tapri" : "🥐 Winter Bakery"}</div>}
+          {recipe && <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 text-xs font-bold" style={{ background: ui.tapri ? "#ffcf7a" : "#f6d5dc", border: "2px solid #e6b654" }}>{ui.activeWorld === "houseboat" ? "ROYAL HEARTH SALON" : ui.tapri ? "☕ Chai Tapri" : "🥐 Winter Bakery"}</div>}
           {!recipe ? <div className="pt-14 text-lg">A villager is on the way…</div> : ui.n >= 3 ? (
             <>
               <div className="font-bold pb-1 border-b border-yellow-600">{recipe.name} is ready</div>

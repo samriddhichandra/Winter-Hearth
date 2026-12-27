@@ -47,14 +47,29 @@ export function createAudioEngine({ onMutedChange } = {}) {
       source.connect(filter); filter.connect(gain); gain.connect(master); source.onended = () => { try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch {} }; source.start();
     } catch {}
   };
+  const playHouseboatAmbience = () => {
+    const ctx = getContext(); if (!ctx || muted) return;
+    try {
+      const duration = 2.8, buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate), samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (0.45 + 0.55 * Math.sin(Math.PI * i / samples.length));
+      const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain(); source.buffer = buffer; filter.type = "lowpass"; filter.frequency.value = 720;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.012, ctx.currentTime + 0.45); gain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(master); source.onended = () => { try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch {} }; source.start();
+      const crackle = ctx.createBufferSource(), noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.1), ctx.sampleRate), values = noise.getChannelData(0);
+      for (let i = 0; i < values.length; i++) values[i] = (Math.random() * 2 - 1) * (Math.random() < 0.035 ? 1 : 0.12);
+      const high = ctx.createBiquadFilter(), emberGain = ctx.createGain(); crackle.buffer = noise; high.type = "bandpass"; high.frequency.value = 1450; emberGain.gain.value = 0.012;
+      crackle.connect(high); high.connect(emberGain); emberGain.connect(master); crackle.onended = () => { try { crackle.disconnect(); high.disconnect(); emberGain.disconnect(); } catch {} }; crackle.start();
+    } catch {}
+  };
   const scheduleWorldAccent = () => {
     clearTimeout(worldTimer);
-    if (muted || disposed || (worldId !== "station" && worldId !== "dallake")) return;
+    if (muted || disposed || !["station", "dallake", "houseboat"].includes(worldId)) return;
     worldTimer = setTimeout(() => {
       if (worldId === "station") playTrainAccent();
+      else if (worldId === "houseboat") playHouseboatAmbience();
       else { playWaterLap(); playTone([784, 988, 1175][Math.floor(Math.random() * 3)], 1.8, 0.2, "sine", 0.012); }
       scheduleWorldAccent();
-    }, worldId === "dallake" ? 8500 : 12500);
+    }, worldId === "dallake" || worldId === "houseboat" ? 8500 : 12500);
   };
   const playWindChimes = () => [1047, 1319, 1568, 1976, 1760].forEach((f, i) => playTone(f, 1.1, i * 0.12, "sine", 0.035));
   const playOwlHoot = () => { playTone(523, 0.45, 0, "sine", 0.045); playTone(392, 0.7, 0.35, "sine", 0.04); };

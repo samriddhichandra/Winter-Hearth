@@ -6,9 +6,10 @@ import { createAudioEngine } from "./audio.js";
 import { toggleItem } from "./cosmeticsData.js";
 import { drawDecor } from "./cosmetics.js";
 import { resetActiveOrder as clearActiveOrder, isPerfectHold } from "./engineMath.js";
-import { drawVillager, drawGirl, drawReach, drawChaiWallah, drawMom, drawLittleBoy, drawCat, drawPanda, drawSnowman, drawCompanion } from "./renderCharacters.js";
+import { drawVillager, drawGirl, drawReach, drawChaiWallah, drawMom, drawLittleBoy, drawCat, drawHouseboatCat, drawPanda, drawSnowman, drawCompanion } from "./renderCharacters.js";
 import { normalizeWorldSave, getWorldCoinBonus, WORLDS } from "./worldsData.js";
 import { drawStationStallSign } from "./renderStationWorld.js";
+import { drawHouseboatForegroundCounter } from "./renderHouseboatInteriorWorld.js";
 
 const INITIAL_UI = { own: {}, outfit: "santa", equippedOutfits: {}, equippedDecors: [], equippedCompanions: [], equippedToys: [], coins: 0, day: 1, station: 0, up: {}, letters: [], phase: "start", score: 0, combo: 0, time: 60, n: 0, cook: 0, kind: null, served: 0 };
 
@@ -59,7 +60,8 @@ export function useGameEngine(cv, setMuted) {
     const brew = () => {
       G.lean = 1.2; if (G.pull > 0) return;
       G.pull = 2; audioEngine.playPour();
-      for (let i = 0; i < 16; i++) G.fx.push({ shape: "♥", col: i % 2 ? "#ffc46b" : "#ff9f7a", x: TX + Math.random() * 60, y: 400 + Math.random() * 40, vx: 30 + Math.random() * 230, vy: -15 - Math.random() * 55, life: 1.5 + Math.random() * 1.5 });
+      const counterX = bank.activeWorld === "houseboat" ? 216 : TX;
+      for (let i = 0; i < 16; i++) G.fx.push({ shape: "♥", col: i % 2 ? "#ffc46b" : "#ff9f7a", x: counterX + Math.random() * 60, y: 400 + Math.random() * 40, vx: 30 + Math.random() * 230, vy: -15 - Math.random() * 55, life: 1.5 + Math.random() * 1.5 });
     };
     const resetActiveOrder = (state) => Object.assign(state, clearActiveOrder(state));
     const drop = (v) => {
@@ -86,7 +88,7 @@ export function useGameEngine(cv, setMuted) {
     };
     const land = () => {
       const { v, crispy } = G.love, bonus = crispy ? 40 : 20;
-      G.love = null; earn(15 + bonus); G.score += 15 + bonus; if (crispy && bank.up.upg_seasoned_kadhai) { earn(8); G.score += 8; G.fx.push({ x: KX, y: 420, vx: 0, vy: -30, life: 1.8, text: "+8 Crispy Kadhai" }); } if (crispy && bank.up.upg_saffron_syrup) G.queue.forEach((q) => { if (q !== v && !q.leaving && !q.served) q.mood = Math.min(1, q.mood + 0.15); }); if (crispy && hasPet("pet_arctic_fox")) { earn(3); G.score += 3; G.fx.push({ x: KX, y: 450, vx: 0, vy: -32, life: 1.8, text: "+3 Fox Jalebi Bonus" }); } G.served++; G.clap = 1.6; if (G.served % 5 === 0) G.santaDue = true;
+      G.love = null; const worldBonus = bank.activeWorld === "houseboat" ? getWorldCoinBonus(bank.activeWorld) : 0; earn(15 + bonus + worldBonus); G.score += 15 + bonus + worldBonus; if (crispy && bank.up.upg_seasoned_kadhai) { earn(8); G.score += 8; G.fx.push({ x: KX, y: 420, vx: 0, vy: -30, life: 1.8, text: "+8 Crispy Kadhai" }); } if (crispy && bank.up.upg_saffron_syrup) G.queue.forEach((q) => { if (q !== v && !q.leaving && !q.served) q.mood = Math.min(1, q.mood + 0.15); }); if (crispy && hasPet("pet_arctic_fox")) { earn(3); G.score += 3; G.fx.push({ x: KX, y: 450, vx: 0, vy: -32, life: 1.8, text: "+3 Fox Jalebi Bonus" }); } G.served++; G.clap = 1.6; if (G.served % 5 === 0) G.santaDue = true;
       G.fx.push({ x: v.x, y: 380, vx: 0, vy: -45, life: 2.4, text: "+" + bonus + " Maa's Love" }, { x: v.x, y: 440, vx: 0, vy: -30, life: 1.8, text: "♥" });
       if (v.santa && v.next) { v.kind = v.next; v.next = null; v.served = false; v.mood = 1; }
       else { v.mood = 1; v.leaving = true; v.tx = v.tapri ? -520 : 1300; }
@@ -94,7 +96,8 @@ export function useGameEngine(cv, setMuted) {
     };
     const swirlMove = (e) => {
       const j = G.jal; if (!j || !j.down) return;
-      const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left - ox) / s - KX, y = (e.clientY - r.top - oy) / s - 505, a = Math.atan2(y, x);
+      const centerX = bank.activeWorld === "houseboat" ? 216 : KX, centerY = bank.activeWorld === "houseboat" ? 428 : 505;
+      const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left - ox) / s - centerX, y = (e.clientY - r.top - oy) / s - centerY, a = Math.atan2(y, x);
       const radius = Math.hypot(x, y);
       if (radius >= 30 && radius <= 64 && j.last !== null) {
         const d = Math.abs(Math.atan2(Math.sin(a - j.last), Math.cos(a - j.last))); j.turn += d;
@@ -147,10 +150,11 @@ export function useGameEngine(cv, setMuted) {
       step: (perfect) => {
         const v = G.queue.find((q) => q.id === G.active);
         if (G.phase !== "play" || !v || G.cook > 0 || G.hold > 0 || G.magicT > 0 || G.fly) return;
-        if (G.n >= 3) { G.hold = 0.6; if (G.tapri) brew(); G.brass = G.kind === "chai" && ((bank.life.served.chai || 0) + 1) % 10 === 0; G.holdKind = G.kind; G.happy = 1.3; v.served = true; chime(); sync(); return; }
+        if (G.n >= 3) { G.hold = 0.6; if (G.tapri || bank.activeWorld === "houseboat") brew(); G.brass = G.kind === "chai" && ((bank.life.served.chai || 0) + 1) % 10 === 0; G.holdKind = G.kind; G.happy = 1.3; v.served = true; chime(); sync(); return; }
         G.reach = 0.6;
         // Existing callers pass a boolean; elapsed-time callers can use upgrade-specific windows.
-        const isPerfect = typeof perfect === "number" ? isPerfectHold(perfect, G.kind, G.tapri, bank.up) : !!perfect;
+        const recipeTapri = bank.activeWorld === "houseboat" ? RECIPES[G.kind]?.stall !== "bakery" : G.tapri;
+        const isPerfect = typeof perfect === "number" ? isPerfectHold(perfect, G.kind, recipeTapri, bank.up) : !!perfect;
         if (G.n === 1 && isPerfect && G.kind === "chai") { G.meter = 1.8; G.pull = 2; earn(8); G.score += 8; G.tips += 8; [880, 1175, 1480, 1760].forEach((f, i) => tone(f, 0.3, i * 0.14, "sine", 0.07)); sizzle(1.2); G.fx.push({ x: TX, y: 250, vx: 0, vy: -28, life: 2.2, text: "+8 Frothy Pull!" }); }
         if (G.n === 1) { G.perfect = !!isPerfect; if (isPerfect) { G.fx.push({ x: 380, y: 340, vx: 0, vy: -50, life: 1.4, text: "★ Perfect!" }); burst(G.tapri ? TX : BX, 450, 40); tone(1568, 0.4); tone(2093, 0.4, 0.1); if (hasPet("pet_snow_owl")) audioEngine.playOwlHoot(); } }
         if (G.n === 1) { G.cookMax = G.cook = bank.up.turbo ? 0.6 : 1.6; sizzle(G.cookMax); buzz(10); }
@@ -159,7 +163,8 @@ export function useGameEngine(cv, setMuted) {
       },
     };
     const resize = () => {
-      const d = Math.min(window.devicePixelRatio || 1, 2);
+      // Keep canvas memory and fill cost bounded on high-DPI displays.
+      const d = Math.min(window.devicePixelRatio || 1, 1.5);
       W = canvas.clientWidth; H = canvas.clientHeight;
       if (!W || !H) return;
       const avail = Math.max(1, H - 215);
@@ -170,7 +175,7 @@ export function useGameEngine(cv, setMuted) {
       const sc = staticTown.getContext("2d"); if (!sc) return; sc.setTransform(d, 0, 0, d, 0, 0);
       const left = -ox / s, right = (W - ox) / s;
       sc.save(); sc.translate(ox, oy); sc.scale(s, s);
-      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake") drawToyTrain(sc, 0, left, right, false, true);
+      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake" && bank.activeWorld !== "houseboat") drawToyTrain(sc, 0, left, right, false, true);
       sc.restore();
       c.setTransform(d, 0, 0, d, 0, 0);
     };
@@ -221,10 +226,12 @@ export function useGameEngine(cv, setMuted) {
         if (G.panda > 0 && Math.hypot(sx + 180, sy - 155) < 36) { G.panda = 0; earn(10); G.score += 10; for (let i = 0; i < 14; i++) G.fx.push({ shape: "★", col: "#d98a45", x: -180 + Math.random() * 60, y: 170, vx: Math.random() * 90 - 20, vy: -60 - Math.random() * 80, g: 260, life: 1.6 }); G.fx.push({ x: -180, y: 130, vx: 0, vy: -30, life: 1.6, text: "+10" }); bells(); sync(); return; }
         const rail = trainX(t, -ox / s, (W - ox) / s), pass = Math.floor(t / 20);
         if (rail !== null && sx > rail - 160 && sx < rail + 35 && sy > 100 && sy < 155 && G.trainPass !== pass) { G.trainPass = pass; earn(5); G.score += 5; G.fx.push({ x: sx, y: 110, vx: 0, vy: -25, life: 1.6, text: "+5 Train Wish" }); bells(); sync(); return; }
-        const swirlRadius = Math.hypot(sx - KX, sy - 505);
-        if (G.jal && swirlRadius >= 30 && swirlRadius <= 64) { G.jal.down = true; G.jal.last = Math.atan2(sy - 505, sx - KX); canvas.setPointerCapture(e.pointerId); return; }
-        if (G.plate && sx > 60 && sx < 130 && sy > 560 && sy < 600) { rescue(); return; }
-        if (sx > 52 && sx < 138 && sy > 480 && sy < 545) { startSwirl(); return; }
+        const houseboat = bank.activeWorld === "houseboat";
+        const jalebiX = houseboat ? 216 : KX, jalebiY = houseboat ? 428 : 505;
+        const swirlRadius = Math.hypot(sx - jalebiX, sy - jalebiY);
+        if (G.jal && swirlRadius >= 30 && swirlRadius <= 64) { G.jal.down = true; G.jal.last = Math.atan2(sy - jalebiY, sx - jalebiX); canvas.setPointerCapture(e.pointerId); return; }
+        if (G.plate && (houseboat ? sx > 176 && sx < 256 && sy > 455 && sy < 500 : sx > 60 && sx < 130 && sy > 560 && sy < 600)) { rescue(); return; }
+        if (houseboat ? sx > 170 && sx < 262 && sy > 400 && sy < 455 : sx > 52 && sx < 138 && sy > 480 && sy < 545) { startSwirl(); return; }
         if (sx > -410 && sx < -290 && sy > 570 && sy < 650) { if (t > G.tossAt) { G.tossAt = t + 8; G.toss = 1.1; earn(2); G.score += 2; tone(880, 0.3, 0, "triangle"); sync(); } return; }
         const cat = catPos(t);
         const petSpots = [["pet_red_panda", -390, 612], ["pet_himalayan_pup", 70, 620], ["pet_snow_owl", 455, 195], ["pet_arctic_fox", 115, 490]];
@@ -257,8 +264,12 @@ export function useGameEngine(cv, setMuted) {
     };
     canvas.addEventListener("pointerdown", down);
 
+    let lastPaint = 0;
     const frame = (now) => {
+      if (document.hidden) { last = now; raf = requestAnimationFrame(frame); return; }
       raf = requestAnimationFrame(frame);
+      if (now - lastPaint < 1000 / 30) return;
+      lastPaint = now;
       const elapsed = Math.min((now - last) / 1000, 0.05); last = now; const dt = paused ? 0 : elapsed; if (!paused) { t += dt; visualT += dt; }
       if (!W || !H) return;
       if (G.phase === "start" && !paused) G.wave = 1;
@@ -300,16 +311,18 @@ export function useGameEngine(cv, setMuted) {
         }
         G.time -= dt; G.spawn -= dt * (G.time <= 20 ? 2 : 1); G.happy -= dt; G.wave -= dt; G.swirl -= dt; G.star -= dt; G.frenzy = Math.max(0, G.frenzy - dt);
         if (!G.santaTimed && G.time <= 55) G.santaTimed = G.santaDue = true; G.reach -= dt; G.pop = Math.max(0, G.pop - dt * 4);
-        const free = SLOTS.filter((x) => !G.queue.some((q) => q.tx === x)), bake = free.find((x) => x > 0), chaiSpot = free.find((x) => x < 100);
+        const houseboat = bank.activeWorld === "houseboat";
+        const free = (houseboat ? [755, 900, 1045] : SLOTS).filter((x) => !G.queue.some((q) => q.tx === x)), bake = free.find((x) => x > 0), chaiSpot = free.find((x) => x < 100);
         if (G.santaDue && bake !== undefined && !G.queue.some((q) => q.santa)) {
           const a = Math.floor(Math.random() * KINDS.length);
           G.queue.push({ id: nextId++, santa: true, kind: KINDS[a], next: KINDS[(a + 1) % KINDS.length], x: 1250, tx: bake, mood: 1 }); G.santaDue = false; G.spawn = 4; bells();
         } else if (G.spawn <= 0 && free.length) {
           const n = ++G.count, carolers = n % 8 === 0, gold = n === G.goldAt, post = n === G.postAt, critter = !carolers && !gold && Math.random() < 0.15;
-          const tapri = !post && chaiSpot !== undefined && (bake === undefined || (!carolers && !critter && Math.random() < 0.4));
+          const tapri = !houseboat && !post && chaiSpot !== undefined && (bake === undefined || (!carolers && !critter && Math.random() < 0.4));
           const seasonalUnlocked = bank.day >= 3 || KITCHEN_UPGRADE_IDS.some((id) => bank.up[id]);
           const menu = tapri ? [...TAPRI, ...(seasonalUnlocked ? SEASONAL_KINDS.filter((kind) => RECIPES[kind].stall === "tapri" || RECIPES[kind].stall === "chai") : [])] : critter ? ["waffle", "ginger"] : [...KINDS, ...(seasonalUnlocked ? SEASONAL_KINDS.filter((kind) => RECIPES[kind].stall === "bakery") : [])];
-          G.queue.push({ id: nextId++, gold, post, critter: critter && !tapri, carolers: carolers && !tapri, tapri, kind: menu[Math.floor(Math.random() * menu.length)], x: tapri ? -520 : 1250, tx: tapri ? chaiSpot : bake, mood: 1 }); G.spawn = 4;
+          const kind = houseboat ? Object.keys(RECIPES)[Math.floor(Math.random() * Object.keys(RECIPES).length)] : menu[Math.floor(Math.random() * menu.length)];
+          G.queue.push({ id: nextId++, gold, post, critter: critter && !tapri, carolers: carolers && !tapri, tapri, kind, x: tapri ? -520 : 1250, tx: tapri ? chaiSpot : bake, mood: 1 }); G.spawn = 4;
         }
         if (G.cook > 0) { G.cook -= dt * (station === 2 ? 1.15 : 1); if (G.cook <= 0) { G.cook = 0; G.n = 2; G.pop = 1; burst(G.tapri ? TX : BX, 440, 18); react(); chime(); sync(); } }
         if (G.hold > 0) { G.hold -= dt; if (G.hold <= 0) { const v = G.queue.find((q) => q.id === G.active); if (v) G.fly = { k: 0, v }; sync(); } }
@@ -320,7 +333,11 @@ export function useGameEngine(cv, setMuted) {
             G.best = Math.max(G.best, G.combo);
             if (G.combo >= 3) G.shake = 0.35;
             if (G.combo === 3 || G.combo % 5 === 0) { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.7, i * 0.05, "triangle", 0.06)); bells(); buzz([30, 40, 60]); }
-            const tip = (v.mood > 0.5 ? 5 : 0) * (G.time <= 20 ? 2 : 1) * (G.magic ? 2 : 1) * (G.gold > 0 ? 2 : 1), base = RECIPES[G.holdKind]?.base || 15, coins = (base + (Math.min(G.combo, 5) - 1) * 5 + (bank.up.lights ? 5 : 0) + (G.magic && bank.up.upg_gold_star_shaker ? 6 : 0) + (v.tapri && bank.up.upg_copper_samovar ? 3 : 0) + (!v.tapri && bank.up.upg_stone_hearth_oven ? 4 : 0)) * (G.frenzy > 0 ? 2 : 1) + getWorldCoinBonus(bank.activeWorld);
+            const tip = (v.mood > 0.5 ? 5 : 0) * (G.time <= 20 ? 2 : 1) * (G.magic ? 2 : 1) * (G.gold > 0 ? 2 : 1), base = RECIPES[G.holdKind]?.base || 15;
+            const recipeTapri = RECIPES[G.holdKind]?.stall !== "bakery";
+            const samovarOrder = v.tapri || (bank.activeWorld === "houseboat" && recipeTapri);
+            const bakeryOrder = v.tapri ? false : bank.activeWorld === "houseboat" ? !recipeTapri : true;
+            const coins = (base + (Math.min(G.combo, 5) - 1) * 5 + (bank.up.lights ? 5 : 0) + (G.magic && bank.up.upg_gold_star_shaker ? 6 : 0) + (samovarOrder && bank.up.upg_copper_samovar ? 3 : 0) + (bakeryOrder && bank.up.upg_stone_hearth_oven ? 4 : 0)) * (G.frenzy > 0 ? 2 : 1) + getWorldCoinBonus(bank.activeWorld);
             const perf = G.perfect ? 5 : 0; G.perfect = false;
             if (perf) { G.fx.push({ x: v.x, y: 500, vx: 0, vy: -45, life: 1.8, text: "+5 Perfect" }); burst(v.x, 450, 30); }
             G.score += perf; earn(perf);
@@ -359,7 +376,7 @@ export function useGameEngine(cv, setMuted) {
         G.queue.forEach((v) => {
           v.x += Math.sign(v.tx - v.x) * Math.min(Math.abs(v.tx - v.x), (v.critter ? 520 : 260) * dt);
           v.active = v.id === G.active;
-          if (!G.moodPause && !v.leaving && !v.served && v.x === v.tx) { v.mood -= dt / ((bank.up.whip ? 42 : 30) * (v.santa ? 1.7 : 1)) * (hasPet("pet_himalayan_pup") ? 0.92 : 1); if (v.mood <= 0) { v.leaving = true; v.tx = v.tapri ? -520 : 1300; G.footprints.push({ x: v.x, y: 665, age: 0, vx: v.tapri ? -26 : 26 }); G.combo = 0; tone(220, 0.4); drop(v); } }
+          if (!G.moodPause && !v.leaving && !v.served && v.x === v.tx) { v.mood -= dt / ((bank.up.whip ? 42 : 30) * (v.santa ? 1.7 : 1) * (WORLDS.find((world) => world.id === bank.activeWorld)?.patienceMultiplier || 1)) * (hasPet("pet_himalayan_pup") ? 0.92 : 1); if (v.mood <= 0) { v.leaving = true; v.tx = v.tapri ? -520 : 1300; G.footprints.push({ x: v.x, y: 665, age: 0, vx: v.tapri ? -26 : 26 }); G.combo = 0; tone(220, 0.4); drop(v); } }
         });
         G.queue = G.queue.filter((v) => !(v.leaving && v.sit == null && v.x === v.tx));
         if (G.active === null) choose(G.queue.find((v) => !v.leaving && !v.served && v.x === v.tx));
@@ -369,7 +386,7 @@ export function useGameEngine(cv, setMuted) {
       if (G.phase !== "play") G.gold = 0;
       const renderT = paused ? visualT : t;
       const hour = clamp((64 - G.time) / 8) + clamp((34 - G.time) / 8);
-      if (bank.activeWorld === "station" || bank.activeWorld === "dallake") {
+      if (bank.activeWorld === "station" || bank.activeWorld === "dallake" || bank.activeWorld === "houseboat") {
         c.drawImage(bg, 0, 0, W, H);
         drawWorldDynamicBackground(c, W, H, s, ox, oy, hour, renderT, bank);
       } else {
@@ -389,13 +406,15 @@ export function useGameEngine(cv, setMuted) {
       const left = -ox / s, right = (W - ox) / s;
       c.save(); c.translate(ox, oy); c.scale(s, s);
       c.drawImage(staticTown, 0, 0, W, H);
-      drawDecor(c, renderT, bank.equippedDecors);
-      if (bank.candy && bank.activeWorld !== "station" && bank.activeWorld !== "dallake") drawStallBack(c, true);
-      if (bank.snowman) drawSnowman(c, renderT, G.queue.some((q) => q.santa && !q.leaving), G.juggle > 0);
-      const patang = drawPatang(c, renderT, G.kiteSpin > 0 ? 1 - G.kiteSpin : 0);
-      c.save(); c.strokeStyle = "rgba(255,245,220,.45)"; c.lineWidth = 1; c.beginPath(); c.moveTo(patang.x, patang.y + 30); c.quadraticCurveTo(-330, 380, -349, 554); c.stroke(); c.restore();
-      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake") drawToyTrain(c, renderT, left, right, !!G.parcel, false);
-      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake") drawVillageLife(c, renderT, left - 50, right + 50);
+      if (bank.activeWorld !== "houseboat") drawDecor(c, renderT, bank.equippedDecors);
+      if (bank.candy && bank.activeWorld !== "station" && bank.activeWorld !== "dallake" && bank.activeWorld !== "houseboat") drawStallBack(c, true);
+      if (bank.snowman && bank.activeWorld !== "houseboat") drawSnowman(c, renderT, G.queue.some((q) => q.santa && !q.leaving), G.juggle > 0);
+      if (bank.activeWorld !== "houseboat") {
+        const patang = drawPatang(c, renderT, G.kiteSpin > 0 ? 1 - G.kiteSpin : 0);
+        c.save(); c.strokeStyle = "rgba(255,245,220,.45)"; c.lineWidth = 1; c.beginPath(); c.moveTo(patang.x, patang.y + 30); c.quadraticCurveTo(-330, 380, -349, 554); c.stroke(); c.restore();
+      }
+      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake" && bank.activeWorld !== "houseboat") drawToyTrain(c, renderT, left, right, !!G.parcel, false);
+      if (bank.activeWorld !== "station" && bank.activeWorld !== "dallake" && bank.activeWorld !== "houseboat") drawVillageLife(c, renderT, left - 50, right + 50);
       for (let i = 0; i < 80; i++) { const x = left + ((i * 137.5) % (right - left)); drawGlint(c, x, 552 + ((i * 53) % 140), t, x * 0.012 + (i % 3)); }
       c.restore();
       const snow = (num, r, speed, alpha) => {
@@ -410,6 +429,7 @@ export function useGameEngine(cv, setMuted) {
       G.outfit = bank.outfit; G.outfits = bank.equippedOutfits; G.up = bank.up;
       const shifted = (dx, fn) => { c.save(); c.translate(dx, 0); fn(); c.restore(); };
       drawExpressParcel(c, renderT, G.parcel); G.kandeels.forEach((lantern) => drawKandeel(c, renderT, lantern));
+      const houseboat = bank.activeWorld === "houseboat";
       const bakery = (fn) => { c.save(); c.translate(680, 645); c.scale(BK, BK); c.translate(-680, -645); fn(); c.restore(); };
       if (G.frenzy > 0) glow(c, 380, 340, 420, `rgba(255,205,80,${0.45 + 0.15 * Math.sin(t * 8)})`);
       const baker = G.tapri ? { ...G, hold: 0, reach: 0, cook: 0, n: 0 } : G;
@@ -419,27 +439,43 @@ export function useGameEngine(cv, setMuted) {
         for (let i = 1; i < 7; i++) ell(c, x + Math.sin(t * 4 + i) * 6, l.y + 16 + i * 11, 3 - i * 0.35, 3 - i * 0.35, "#ffc857");
       });
       G.sky = G.sky.filter((l) => l.y > 118);
-      if (G.panda > 0) drawPanda(c, renderT, -180, 155 + Math.max(0, 1 - G.panda, G.panda - 5) * 45);
-      shifted(-95, () => { drawTapri(c, renderT, G); if (bank.activeWorld === "station") drawStationStallSign(c, -145, 184, 220, "PAPA'S CHAI & SUKOON"); drawGramophone(c, renderT); });
-      drawAlcove(c, renderT); drawMom(c, renderT, G); drawKadhai(c, renderT, G);
-      bakery(() => { drawStallBack(c, bank.candy, bank.up); if (bank.activeWorld === "station") drawStationStallSign(c, 304, 183, 220, "DIDI'S WINTER BAKERY"); drawGirl(c, renderT, baker); drawCounter(c, renderT, baker); drawReach(c, renderT, baker); drawHearth(c, renderT); drawRoof(c, renderT); drawIcicles(c, renderT); drawLantern(c, renderT, G.swing); });
+      if (G.panda > 0 && !houseboat) drawPanda(c, renderT, -180, 155 + Math.max(0, 1 - G.panda, G.panda - 5) * 45);
+      if (houseboat) {
+        const houseboatDidi = { ...G, activeWorld: "houseboat", tapri: false, hold: G.active ? G.hold : 0 };
+        drawGirl(c, renderT, houseboatDidi); drawReach(c, renderT, houseboatDidi);
+        drawHouseboatForegroundCounter(c, W / s);
+      } else {
+        shifted(-95, () => { drawTapri(c, renderT, G); if (bank.activeWorld === "station") drawStationStallSign(c, -145, 184, 220, "PAPA'S CHAI & SUKOON"); drawGramophone(c, renderT); });
+        drawAlcove(c, renderT); drawMom(c, renderT, G); drawKadhai(c, renderT, G);
+        bakery(() => { drawStallBack(c, bank.candy, bank.up); if (bank.activeWorld === "station") drawStationStallSign(c, 304, 183, 220, "DIDI'S WINTER BAKERY"); drawGirl(c, renderT, baker); drawCounter(c, renderT, baker); drawReach(c, renderT, baker); drawHearth(c, renderT); drawRoof(c, renderT); drawIcicles(c, renderT); drawLantern(c, renderT, G.swing); });
+      }
       if (G.envelope && G.phase === "play") { const bob = Math.sin(t * 2.4) * 3; glow(c, 245, 493 + bob, 28, "rgba(255,205,100,.55)"); rr(c, 229, 484 + bob, 32, 22, 3, "#fff0d2", "#c99a52"); poly(c, [[230, 486 + bob], [245, 498 + bob], [260, 486 + bob]], "#f1d8aa"); ell(c, 245, 493 + bob, 4, 4, "#b3152f"); for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; ell(c, 245 + Math.cos(a) * 24, 493 + bob + Math.sin(a) * 14, 2.2, 2.2, "#ffe18a"); } }
-      bank.equippedCompanions.forEach((id, i) => { const spots = { pet_red_panda: [-210, 618], pet_himalayan_pup: [70, 620], pet_snow_owl: [455, 195], pet_arctic_fox: [115, 490] }; const [x,y] = spots[id] || [-210,618]; drawCompanion(c, renderT, id, x + (i ? 24 : 0), y, G.purr > 0); });
-      drawCat(c, renderT, G.purr); drawMotes(c, renderT); shifted(-95, () => drawFestive(c, renderT)); shifted(-295, () => drawLounge(c, renderT));
+      if (!houseboat) {
+        bank.equippedCompanions.forEach((id, i) => { const spots = { pet_red_panda: [-210, 618], pet_himalayan_pup: [70, 620], pet_snow_owl: [455, 195], pet_arctic_fox: [115, 490] }; const [x,y] = spots[id] || [-210,618]; drawCompanion(c, renderT, id, x + (i ? 24 : 0), y, G.purr > 0); });
+        drawCat(c, renderT, G.purr);
+      }
+      drawMotes(c, renderT); if (!houseboat) { shifted(-95, () => drawFestive(c, renderT)); shifted(-295, () => drawLounge(c, renderT)); }
       drawComboDiyas(c, renderT, G.phase === "play" ? G.combo : 0);
       G.footprints.forEach((fp) => drawFootprint(c, fp));
       if (hour > 1) [[572, 329], [708, 333], [-40, 322]].forEach(([x, y]) => glow(c, x, y, 110, `rgba(255,190,80,${0.35 * (hour - 1)})`));
       const goal = goalFor(bank.day), lit = Math.min(G[goal.key], goal.need);
       if (lit > G.lit) { G.lit = lit; G.pat = 1.4; burst(-382, 600, 14); tone(1175, 0.35, 0, "triangle"); }
-      shifted(-1080, () => drawFort(c, renderT, G, lit, goal.need));
-      drawVillageToys(c, renderT, bank.equippedToys, G.toyFx, G.toyReady, t);
-      const chotuX = -395, shelterFootY = 659;
-      drawChotuShelter(c, renderT, chotuX, shelterFootY - 145, shelterFootY);
-      drawLittleBoy(c, renderT, G);
-      if (G.toss > 0.35) { const k = (1.1 - G.toss) / 0.75, x = -382 - k * 28, y = 545 - Math.sin((k * Math.PI) / 2) * 115; glow(c, x, y, 22, "rgba(200,235,255,.9)"); ell(c, x, y, 10, 10, "#fff"); }
-      if (G.love) { const k = Math.min(1, G.love.k), tx = G.love.v.x; drawJalebi(c, KX + (tx - KX) * k, 585 - 45 * k - Math.sin(k * Math.PI) * 190, t, G.love.crispy); }
+      if (!houseboat) {
+        shifted(-1080, () => drawFort(c, renderT, G, lit, goal.need));
+        drawVillageToys(c, renderT, bank.equippedToys, G.toyFx, G.toyReady, t);
+        const chotuX = -395, shelterFootY = 659;
+        drawChotuShelter(c, renderT, chotuX, shelterFootY - 145, shelterFootY);
+        drawLittleBoy(c, renderT, G);
+        if (G.toss > 0.35) { const k = (1.1 - G.toss) / 0.75, x = -382 - k * 28, y = 545 - Math.sin((k * Math.PI) / 2) * 115; glow(c, x, y, 22, "rgba(200,235,255,.9)"); ell(c, x, y, 10, 10, "#fff"); }
+      }
+      if (G.love) { const k = Math.min(1, G.love.k), tx = G.love.v.x, jalebiX = houseboat ? 216 : KX; drawJalebi(c, jalebiX + (tx - jalebiX) * k, (houseboat ? 480 : 585) - 45 * k - Math.sin(k * Math.PI) * 190, t, G.love.crispy); }
+      if (houseboat && G.jal) {
+        const k = 1 - G.jal.left / (bank.up.upg_seasoned_kadhai ? 5.5 : 4);
+        c.strokeStyle = "#ffd36a"; c.lineWidth = 3; c.beginPath(); c.arc(216, 428, 48, 0, Math.PI * 2 * Math.max(.08, k)); c.stroke();
+      }
+      if (houseboat && G.plate) { ell(c, 216, 450, 43, 10, "#e4d6bd"); drawJalebi(c, 216, 439, renderT, G.plate === "crispy"); }
       if (G.phase === "play" && G.combo >= 3) for (let i = 0; i < 7; i++) { const k = (t * 0.45 + i / 7) % 1; c.globalAlpha = 1 - k; c.font = "bold 30px serif"; c.textAlign = "center"; c.fillStyle = "#ffd75e"; c.fillText(i % 2 ? "♪" : "♫", 380 + (i % 2 ? 1 : -1) * (105 + i * 6) + Math.sin(k * 7 + i) * 14, 440 - k * 200); c.globalAlpha = 1; }
-      bakery(() => {
+      if (!houseboat) bakery(() => {
       if (bank.up.lights) for (let i = 0; i < 12; i++) { const x = 140 + i * 44, y = 535 + Math.sin(i * 1.6) * 8; glow(c, x, y, 26 + Math.sin(t * 4 + i) * 5, "rgba(255,215,110,.85)"); ell(c, x, y, 5, 5, ["#fff0b8", "#ff8a8a", "#9fe8ff"][i % 3]); }
       if (G.swirl > 0) for (let i = 0; i < 18; i++) { const k = (t * 0.6 + i / 18) % 1; ell(c, 215 + Math.cos(k * 12 + t * 2) * (10 + k * 45), 420 - k * 170, 6 + k * 10, 6 + k * 10, `rgba(255,236,215,${0.45 * (1 - k) * Math.min(1, G.swirl)})`); }
       });
@@ -455,14 +491,15 @@ export function useGameEngine(cv, setMuted) {
         if (G.caught && i < 3) { x = G.caught.v.x + Math.cos(t * 7 + i * 2) * 45; y = 560 + Math.sin(t * 7 + i * 2) * 30; }
         glow(c, x, y, 16 + Math.sin(t * 5 + i) * 4, "rgba(255,220,90,.95)"); ell(c, x, y, 3, 3, "#fff6b0");
       }
-      if (G.tapri && G.kind && !(G.hold > 0) && !G.fly) {
-        drawFood(c, G.kind, G.n, TX, 450 - G.pop * 30, 0.9);
-        if (G.cook > 0) { c.strokeStyle = "#ffd257"; c.lineWidth = 6; c.beginPath(); c.arc(TX, 420, 42, -1.57, -1.57 + 6.283 * (1 - G.cook / G.cookMax)); c.stroke(); }
+      if ((G.tapri || houseboat) && G.kind && !(G.hold > 0) && !G.fly) {
+        const foodX = houseboat ? 216 : TX;
+        drawFood(c, G.kind, G.n, foodX, 450 - G.pop * 30, 0.9);
+        if (G.cook > 0) { c.strokeStyle = "#ffd257"; c.lineWidth = 6; c.beginPath(); c.arc(foodX, 420, 42, -1.57, -1.57 + 6.283 * (1 - G.cook / G.cookMax)); c.stroke(); }
       }
       if (G.frenzy > 0) { c.font = "bold 28px Georgia"; c.textAlign = "center"; c.fillStyle = "#ffe08a"; c.fillText("Festive Frenzy! 2x " + Math.ceil(G.frenzy) + "s", 850, 240); }
-      if (G.n >= 3 && (G.magic || G.magicT > 0) && !(G.hold > 0) && !G.fly) drawStars(c, t * (G.magicT > 0 ? 5 : 1), G.tapri ? TX : BX, 420, 60);
-      if (G.magic && G.hold > 0) drawStars(c, renderT, G.tapri ? TX : BX, 370, 50);
-      if (G.fly) { const k = Math.min(1, G.fly.k); const ax = G.fly.v.tapri ? TX : BX; drawFood(c, G.brass ? "brass" : G.holdKind, 3, ax + (G.fly.v.x - ax) * k, 405 + 125 * k - Math.sin(k * Math.PI) * (G.fly.v.tapri ? 80 : 150)); }
+      if (G.n >= 3 && (G.magic || G.magicT > 0) && !(G.hold > 0) && !G.fly) drawStars(c, t * (G.magicT > 0 ? 5 : 1), houseboat ? 216 : G.tapri ? TX : BX, 420, 60);
+      if (G.magic && G.hold > 0) drawStars(c, renderT, houseboat ? 216 : G.tapri ? TX : BX, 370, 50);
+      if (G.fly) { const k = Math.min(1, G.fly.k); const ax = houseboat ? 216 : G.fly.v.tapri ? TX : BX; drawFood(c, G.brass ? "brass" : G.holdKind, 3, ax + (G.fly.v.x - ax) * k, 405 + 125 * k - Math.sin(k * Math.PI) * (G.fly.v.tapri ? 80 : 150)); }
       if (G.letterToast && (G.letterToast.left -= dt) <= 0) { G.letterToast = null; sync(); }
       G.fx = G.fx.filter((p) => (p.life -= dt) > 0);
       G.fx.forEach((p) => {

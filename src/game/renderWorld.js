@@ -3,6 +3,7 @@ import { drawChaiWallah } from "./renderCharacters.js";
 import { OUTFITS, BK, TX, BX, SEATS, clamp, mix, goalFor, CAT_PATH, KX, KY, BATCH, PERCH, lerp } from "./constants.js";
 import { drawStationStaticLayer, drawStationDynamicLayer } from "./renderStationWorld.js";
 import { drawDalLakeStaticLayer, drawDalLakeDynamicLayer } from "./renderDalLakeWorld.js";
+import { drawHouseboatStaticLayer, drawHouseboatDynamicLayer } from "./renderHouseboatInteriorWorld.js";
 
 // With t: animated sky, aurora and smoke. Without t: the static village, on a transparent layer.
 export function drawStars(c, t, x, y, spread) {
@@ -184,6 +185,7 @@ export function drawStaticBackground(c, W, H, s, ox, oy) {
 export function drawWorldStaticBackground(c, W, H, s, ox, oy, state = {}) {
   if (state.activeWorld === "station") drawStationStaticLayer(c, W, H, { s, ox, oy, ...state });
   else if (state.activeWorld === "dallake") drawDalLakeStaticLayer(c, W, H, { s, ox, oy, ...state });
+  else if (state.activeWorld === "houseboat") drawHouseboatStaticLayer(c, W, H, { s, ox, oy, ...state });
   else drawStaticBackground(c, W, H, s, ox, oy);
 }
 
@@ -234,6 +236,7 @@ export function drawBackground(c, W, H, s, ox, oy, day = 1, t) {
 export function drawWorldDynamicBackground(c, W, H, s, ox, oy, day, t, state = {}) {
   if (state.activeWorld === "station") drawStationDynamicLayer(c, W, H, t, { s, ox, oy, ...state });
   else if (state.activeWorld === "dallake") drawDalLakeDynamicLayer(c, W, H, t, { s, ox, oy, ...state });
+  else if (state.activeWorld === "houseboat") drawHouseboatDynamicLayer(c, W, H, t, { s, ox, oy, ...state });
   else drawBackground(c, W, H, s, ox, oy, day, t);
 }
 export function drawVillageLife(c, t, left, right) {

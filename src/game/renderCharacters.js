@@ -838,7 +838,9 @@ export function drawGirl(c, t, G) {
     c.shadowColor = "#ffd257";
     c.shadowBlur = 18;
   }
-  c.translate(380 + sway, 378 - (happy ? Math.abs(Math.sin(t * 9)) * 10 : 0));
+  const houseboat = G.activeWorld === "houseboat";
+  c.translate((houseboat ? 250 : 380) + sway, (houseboat ? 390 : 378) - (happy ? Math.abs(Math.sin(t * (houseboat ? 11 : 9))) * 10 : 0));
+  if (houseboat) c.scale(1.2, 1.2);
 
   const skin = "#f8d3bc";
   const skinMid = "#ecc0a5";
@@ -1221,8 +1223,8 @@ c.restore();
 if (up) drawFood(c, G.holdKind, 3, 380 + sway, 405, 0.95);
 }
 
-export function drawCat(c, t, purr) {
-  const at = catPos(t);
+export function drawCat(c, t, purr, anchored = false) {
+  const at = anchored ? { x: 524, y: 490, stretch: 0 } : catPos(t);
   const relaxed = purr > 0;
   const breath = Math.sin(t * 2) * 0.7;
   const tail = Math.sin(t * 1.6) * 2 + (relaxed ? Math.sin(t * 24) : 0);
@@ -1283,6 +1285,10 @@ export function drawCat(c, t, purr) {
   line(c, [-13, 5, -7, 7], "#bd8127", 3);
   ell(c, -8, 8, 2.2, 2.2, "#f2c14e");
   c.restore();
+}
+
+export function drawHouseboatCat(c, t, purr) {
+  c.save(); c.translate(-704, -8); drawCat(c, t, purr, true); c.restore();
 }
 export function drawSnowman(c, t, wave, juggle) {
   c.save();
@@ -1801,25 +1807,29 @@ if (G.hold > 0 || !(G.reach > 0 || G.cook > 0)) return;
 const outfit = OUTFITS[G.outfit] || OUTFITS.santa;
 const sleeve = outfit[2];
 const trim = outfit[3];
+const houseboat = G.activeWorld === "houseboat";
 [-1, 1].forEach((k) => {
 const waveX = Math.sin(t * 12 + k) * 7;
 const waveY = Math.cos(t * 12 + k) * 6;
-const shoulderX = 380 + k * 36;
-const shoulderY = 436;
-const elbowX = 380 + k * 96;
-const elbowY = 442 + waveY * 0.4;
-const hx = 380 + k * (66 + waveX);
-const hy = 472 + waveY;
+const scale = houseboat ? 1.2 : 1;
+const baseX = houseboat ? 250 : 380;
+const baseY = houseboat ? 390 : 378;
+const shoulderX = baseX + k * 36 * scale;
+const shoulderY = baseY + 58 * scale;
+const elbowX = baseX + k * 96 * scale;
+const elbowY = baseY + (64 + waveY * 0.4) * scale;
+const hx = baseX + k * (66 + waveX) * scale;
+const hy = baseY + (94 + waveY) * scale;
 // Upper arm & forearm with natural taper
-line(c, [shoulderX, shoulderY, elbowX, elbowY], sleeve, 24);
-line(c, [elbowX, elbowY, hx, hy], sleeve, 20);
-line(c, [shoulderX, shoulderY - 3, elbowX, elbowY - 3], "rgba(255, 255, 255, .14)", 5);
+line(c, [shoulderX, shoulderY, elbowX, elbowY], sleeve, 24 * scale);
+line(c, [elbowX, elbowY, hx, hy], sleeve, 20 * scale);
+line(c, [shoulderX, shoulderY - 3 * scale, elbowX, elbowY - 3 * scale], "rgba(255, 255, 255, .14)", 5 * scale);
 // Plush winter wrist cuff
-ell(c, hx + k * 4, hy - 5, 14, 11, trim);
-ell(c, hx + k * 4, hy - 7, 10, 5, "rgba(255, 255, 255, .4)");
+ell(c, hx + k * 4 * scale, hy - 5 * scale, 14 * scale, 11 * scale, trim);
+ell(c, hx + k * 4 * scale, hy - 7 * scale, 10 * scale, 5 * scale, "rgba(255, 255, 255, .4)");
 // Articulated hand & thumb reaching toward the counter
-ell(c, hx - k * 5, hy + 5, 10, 9.5, "#ffd3b5");
-ell(c, hx - k * 12, hy + 1, 4.5, 4, "#f2b894"); // thumb
-ell(c, hx - k * 6, hy + 11, 7, 3.5, "#ebb08c"); // curled fingers
+ell(c, hx - k * 5 * scale, hy + 5 * scale, 10 * scale, 9.5 * scale, "#ffd3b5");
+ell(c, hx - k * 12 * scale, hy + 1 * scale, 4.5 * scale, 4 * scale, "#f2b894"); // thumb
+ell(c, hx - k * 6 * scale, hy + 11 * scale, 7 * scale, 3.5 * scale, "#ebb08c"); // curled fingers
 });
 }
