@@ -1246,7 +1246,6 @@ function mandap(ctx, k, base, t) {
     else mandapFrame(ctx);
     LANTERNS.forEach((u, i) => { // lantern light falling on the party
       const [x, y] = archAt(u), f = 1 + 0.08 * Math.sin(t * 7 + i * 2) + 0.05 * Math.sin(t * 13 + i);
-      halo(ctx, x, y + 23, 30, 0.2 * f);
       pool(ctx, x, -92, 64, 82, amber(0.085 * f));
     });
   });
@@ -1303,77 +1302,489 @@ function bookshelf(ctx, W) {
   shadow(ctx, x + w * 0.35, y + h, w * 0.85, 22, 0.7);
   poly(ctx, [[x, y + 27], [x - d, y + 40], [x - d, y + h - 10], [x, y + h]], linear(ctx, x - d, 0, x, 0, ["#130804", "#3c2213"]));
   [0.27, 0.62].forEach((f) => poly(ctx, [[x - 3, y + h * f], [x - d + 4, y + h * f + 9], [x - d + 4, y + h * f + 100], [x - 3, y + h * f + 104]], "rgba(0,0,0,.35)", "rgba(190,146,92,.25)"));
-  sculpt(ctx, { x: x - 12, y: y - 4, w: w + 24, h: h + 10 }, (c) => rackFront(c, r), (c) => {
+  // rackFront scales around the bottom centre, so its crown extends above
+  // the original prop box. sculpt() uses this box as a hard bitmap clip.
+  const rackPadX = (KIT_SCALE - 1) * w / 2 + 16;
+  const rackPadTop = (KIT_SCALE - 1) * h + 30;
+  const rackPadBottom = 14;
+  sculpt(ctx, {
+    x: x - rackPadX,
+    y: y - rackPadTop,
+    w: w + rackPadX * 2,
+    h: h + rackPadTop + rackPadBottom,
+  }, (c) => rackFront(c, r), (c) => {
     c.fillStyle = linear(c, x, y, x + w * 0.7, y + h, ["rgba(255,186,112,.2)", "rgba(0,0,0,0)", "rgba(0,0,0,.45)"]);
     c.fillRect(x - 12, y - 4, w + 24, h + 10);
   });
 }
 
-function rackFront(ctx, { x, y, w, h }) {
-  const leathers = ["#5c1a20", "#1f2e4a", "#24402f", "#6a4422", "#3a1c2c", "#8a7450", "#2a1a14"];
-  board(ctx, x, y + 26, w, h - 26, 3, "#5a3620", "#21100a");
-  grain(ctx, x, y + 28, w, h - 30, Math.round(w * 2), 61);
-  path(ctx, grad(ctx, y, y + 28, "#6a4228", "#2c170d"), () => { // carved pediment
-    ctx.moveTo(x - 3, y + 28); ctx.lineTo(x - 3, y + 18);
-    ctx.quadraticCurveTo(x + w * 0.25, y + 18, x + w / 2, y);
-    ctx.quadraticCurveTo(x + w * 0.75, y + 18, x + w + 3, y + 18); ctx.lineTo(x + w + 3, y + 28);
-  });
-  star(ctx, x + w / 2, y + 17, 9, C.walnutD);
-  line(ctx, [x - 3, y + 27, x + w + 3, y + 27], C.brass, 1.2);
+// Kashmiri brass jaali floor lamp with a floating, shimmering net veil.
+// Pass `t` (seconds) from the render loop to animate; it is optional.
+function standingLamp(ctx, W, t = performance.now() / 1000) {
+  const shelf = rackRect(W);
+  const x = shelf.x - 48, top = 352, base = 668;
+  const TAU = Math.PI * 2;
+  const flicker = 1 + Math.sin(t * 2.3) * 0.035 + Math.sin(t * 5.7) * 0.02;
 
-  const sx = x + 8, sw = w - 16;
+  const metal = (half) => {
+    const g = ctx.createLinearGradient(x - half, 0, x + half, 0);
+    [[0, "#3b1e14"], [0.22, "#8a5a27"], [0.38, "#f6dc9a"], [0.5, "#c3903f"],
+     [0.78, "#75481f"], [0.9, "#b88a45"], [1, "#3b1e14"]].forEach(s => g.addColorStop(s[0], s[1]));
+    return g;
+  };
+  const oval = (y, rx, ry, fill) => {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    ctx.fillStyle = fill; ctx.fill();
+  };
+  const glow = (cx, cy, r, sy, rgb, a) => {
+    ctx.save(); ctx.globalCompositeOperation = "screen";
+    ctx.translate(cx, cy); ctx.scale(1, sy);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, `rgba(${rgb},${a})`);
+    g.addColorStop(0.45, `rgba(${rgb},${a * 0.35})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.restore();
+  };
+  // Lathe-turned profile: [y, halfWidth] pairs, mirrored around x.
+  const turned = (pts) => {
+    const half = Math.max(...pts.map(p => p[1]));
+    ctx.beginPath();
+    pts.forEach(([y, w], i) => i ? ctx.lineTo(x + w, y) : ctx.moveTo(x + w, y));
+    [...pts].reverse().forEach(([y, w]) => ctx.lineTo(x - w, y));
+    ctx.closePath();
+    ctx.fillStyle = metal(half); ctx.fill();
+    ctx.strokeStyle = "#3b1e14"; ctx.lineWidth = 0.7; ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  // Light on the floor and air
+  shadow(ctx, x, base + 2, 45, 10, 0.6);
+  glow(x, base, 80, 0.22, "255,176,82", 0.45 * flicker);
+  glow(x, top + 14, 115, 1, "255,170,80", 0.38 * flicker);
+
+  // Stepped, beaded foot
+  oval(base, 36, 7, metal(36));
+  turned([[base - 14, 14], [base - 9, 25], [base - 3, 30], [base, 34]]);
+  for (let i = 0; i <= 10; i++) {
+    const a = Math.PI * (i / 10);
+    ctx.beginPath(); ctx.arc(x - Math.cos(a) * 31, base + Math.sin(a) * 4.6, 1.5, 0, TAU);
+    ctx.fillStyle = "#f2d28a"; ctx.fill();
+  }
+
+  // Slender stem with turned knops
+  turned([[top + 54, 3.5], [base - 14, 4.5]]);
+  [[top + 66, 8, 9], [top + 140, 10, 18], [top + 222, 7, 9], [base - 30, 11, 17]].forEach(([y, w, h]) => {
+    turned([[y - h, 3.5], [y - h * 0.7, 6], [y - h * 0.55, 4], [y, w],
+            [y + h * 0.55, 4], [y + h * 0.7, 6], [y + h, 3.5]]);
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath(); ctx.arc(x + Math.sin(i * 0.5) * w * 0.85, y, 0.9, 0, TAU);
+      ctx.fillStyle = "#3b1e14"; ctx.fill();
+    }
+  });
+  turned([[top + 46, 15], [top + 51, 8], [top + 58, 4]]);
+
+  // Onion-dome shade: half-width at height v (0 = crown, 1 = rim)
+  const sTop = top - 24, sH = 66;
+  const keys = [[0, 4], [0.12, 11], [0.3, 23], [0.5, 30], [0.68, 31], [0.84, 27], [1, 21]];
+  const radius = (v) => {
+    let i = 1;
+    while (i < keys.length - 1 && v > keys[i][0]) i++;
+    const [a, ra] = keys[i - 1], [b, rb] = keys[i];
+    return ra + (rb - ra) * (v - a) / (b - a);
+  };
+  const dome = () => {
+    ctx.beginPath();
+    for (let i = 0; i <= 30; i++) ctx.lineTo(x + radius(i / 30), sTop + i / 30 * sH);
+    for (let i = 30; i >= 0; i--) ctx.lineTo(x - radius(i / 30), sTop + i / 30 * sH);
+    ctx.closePath();
+  };
+
+  // Amber glass lit from within
+  const glass = ctx.createRadialGradient(x, sTop + sH * 0.65, 2, x, sTop + sH * 0.6, 42);
+  glass.addColorStop(0, "#fff6cf");
+  glass.addColorStop(0.3, "#ffd77e");
+  glass.addColorStop(0.65, "#d9822f");
+  glass.addColorStop(1, "#6e2a1c");
+  dome(); ctx.fillStyle = glass; ctx.fill();
+
+  // Pinjrakari jaali wrapped around the dome in pseudo-3D
+  const point = (a, v) => [x + Math.sin(a) * radius(v), sTop + v * sH + Math.cos(a) * 2.5 * v];
+  const strand = (a0, twist) => {
+    let prev = null;
+    for (let i = 0; i <= 24; i++) {
+      const v = 0.08 + i / 24 * 0.92, a = a0 + twist * v;
+      const p = point(a, v);
+      if (prev && Math.cos(a) > 0) {
+        ctx.beginPath(); ctx.moveTo(...prev); ctx.lineTo(...p);
+        ctx.lineWidth = 0.45 + Math.cos(a) * 0.95;
+        ctx.strokeStyle = "#5a3418"; ctx.stroke();
+        ctx.lineWidth = 0.35;
+        ctx.strokeStyle = `rgba(255,224,150,${0.35 + 0.5 * Math.max(0, Math.cos(a + 0.7))})`;
+        ctx.stroke();
+      }
+      prev = p;
+    }
+  };
+  for (let k = 0; k < 14; k++) {
+    strand(k / 14 * TAU, 2.6);
+    strand(k / 14 * TAU, -2.6);
+  }
+  // Eight-point blossoms set into the lattice
+  [[0.42, 0], [0.68, 0.55], [0.68, -0.55]].forEach(([v, a]) => {
+    const [px, py] = point(a, v), sx = Math.cos(a);
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const r = i % 2 ? 2.4 : 5.2, q = i / 16 * TAU;
+      ctx.lineTo(px + Math.cos(q) * r * sx, py + Math.sin(q) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#ffe7a6"; ctx.fill();
+    ctx.strokeStyle = "#5a3418"; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px, py, 1.3, 0, TAU);
+    ctx.fillStyle = "#7a2635"; ctx.fill();
+  });
+
+  // Brass bands and crown finial
+  [[0.1, 1.5], [1, 3.5]].forEach(([v, h]) => {
+    const r = radius(v), y = sTop + v * sH;
+    turned([[y - h, r + 1], [y + h, r]]);
+  });
+  turned([[sTop - 14, 0.3], [sTop - 9, 2], [sTop - 6, 1.2], [sTop - 2, 6], [sTop + 4, 5]]);
+
+  // Floating net veil: gauze bell that hovers around the dome and sways
+  const vTop = sTop + 2, vH = 88;
+  const net = (a, v) => {
+    const r = 6 + 39 * Math.sin(Math.min(v * 1.25, 1) * Math.PI / 2)
+            + Math.sin(a * 5 + t * 1.4 + v * 3) * 2.4 * v;
+    const sway = Math.sin(t * 0.9 + v * 2) * 2.5 * v;
+    const hem = Math.pow(v, 4) * (Math.abs(Math.sin(a * 6)) * 6 + Math.cos(a) * 4);
+    return [x + Math.sin(a) * r + sway, vTop + v * vH + hem];
+  };
+  const curve = (fn, color, width) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) ctx.lineTo(...fn(i / 28));
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  };
+  const spin = t * 0.08;
+  // Soft gauze body
+  ctx.beginPath();
+  for (let i = 0; i <= 20; i++) ctx.lineTo(...net(Math.PI / 2, i / 20));
+  for (let i = 40; i >= 0; i--) ctx.lineTo(...net((i / 40 - 0.5) * Math.PI, 1));
+  for (let i = 20; i >= 0; i--) ctx.lineTo(...net(-Math.PI / 2, i / 20));
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255,226,170,.09)"; ctx.fill();
+  // Diamond mesh
+  for (let k = 0; k < 24; k++) {
+    for (const dir of [1, -1]) {
+      const a0 = k / 24 * TAU + spin;
+      const front = Math.cos(a0 + dir * 0.6) > 0;
+      curve(v => net(a0 + dir * v * 1.3, v),
+            front ? "rgba(255,232,178,.30)" : "rgba(214,160,96,.13)", 0.55);
+    }
+  }
+  // Zari hem and pearls
+  curve(u => net(-Math.PI + u * TAU, 1), "rgba(255,214,130,.55)", 0.8);
+  curve(u => net((u - 0.5) * Math.PI, 1), "#f4d68f", 1.3);
+  for (let k = -5; k <= 5; k++) {
+    const [px, py] = net(k / 12 * Math.PI, 1);
+    ctx.beginPath(); ctx.arc(px, py + 2.5, 1.5, 0, TAU);
+    ctx.fillStyle = "#fff0c9"; ctx.fill();
+  }
+
+  // Shimmer: tiny four-point glints caught on the mesh
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < 22; i++) {
+    const s = Math.pow(Math.max(0, Math.sin(t * (1.3 + (i % 5) * 0.27) + i * 2.4)), 6);
+    if (s < 0.05) continue;
+    const [px, py] = net(Math.sin(i * 12.9) * 1.45, 0.2 + ((i * 0.618) % 1) * 0.8);
+    const r = 1 + s * 3.2;
+    ctx.beginPath();
+    ctx.moveTo(px - r, py); ctx.lineTo(px + r, py);
+    ctx.moveTo(px, py - r); ctx.lineTo(px, py + r);
+    ctx.strokeStyle = `rgba(255,244,205,${s})`; ctx.lineWidth = 0.7; ctx.stroke();
+  }
+  ctx.restore();
+
+  glow(x, sTop + sH * 0.62, 46, 1, "255,215,135", 0.35 * flicker);
+}
+
+// Grand carved Kashmiri walnut library. Signatures and shelf spacing unchanged.
+// Needs only seed() and rackRect() from the scene; kit_ helpers are local.
+const KIT_SCALE = 1.35; // overall size, anchored at the bottom centre of rackRect
+
+function kit_enlarge(ctx, { x, y, w, h }) {
+  ctx.translate(x + w / 2, y + h);
+  ctx.scale(KIT_SCALE, KIT_SCALE);
+  ctx.translate(-(x + w / 2), -(y + h));
+}
+function kit_grad(ctx, x0, y0, x1, y1, stops) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+  return g;
+}
+function kit_gold(ctx, x, half) {
+  return kit_grad(ctx, x - half, 0, x + half, 0, ["#4a2c10", "#b98a3e", "#fbe8ae", "#a8782f", "#4a2c10"]);
+}
+function kit_shape(ctx, fill, edge, build, lw = 0.8) {
+  ctx.beginPath(); build(); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function kit_line(ctx, color, lw, build) {
+  ctx.beginPath(); build(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
+}
+function kit_disc(ctx, x, y, rx, ry, fill, edge) {
+  kit_shape(ctx, fill, edge, () => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2));
+}
+function kit_box(ctx, x, y, w, h, fill, edge) {
+  kit_shape(ctx, fill, edge, () => ctx.rect(x, y, w, h), 0.6);
+}
+function kit_wood(ctx, x, y, w, h, salt, light = "#84522f", dark = "#28130a") {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h);
+  ctx.fillStyle = kit_grad(ctx, x, y, x, y + h, [light, "#56311c", dark]);
+  ctx.fill(); ctx.clip();
+  const wide = w >= h, short = Math.min(w, h);
+  for (let i = 0; i < short / 1.4; i++) {
+    const p = seed(salt + i) * short, bend = (seed(salt + i + 40) - 0.5) * 9;
+    kit_line(ctx, i % 3 ? "rgba(28,11,4,.34)" : "rgba(230,170,104,.2)", 0.3 + seed(salt + i + 7) * 0.7, () => {
+      if (wide) { ctx.moveTo(x, y + p); ctx.bezierCurveTo(x + w * 0.3, y + p + bend, x + w * 0.7, y + p - bend, x + w, y + p); }
+      else { ctx.moveTo(x + p, y); ctx.bezierCurveTo(x + p + bend, y + h * 0.3, x + p - bend, y + h * 0.7, x + p, y + h); }
+    });
+  }
+  ctx.restore();
+  kit_line(ctx, "rgba(255,212,155,.45)", 0.7, () => { ctx.moveTo(x, y + h - 1); ctx.lineTo(x, y + 0.5); ctx.lineTo(x + w, y + 0.5); });
+  kit_line(ctx, "#180a04", 0.8, () => ctx.rect(x, y, w, h));
+}
+function kit_rosette(ctx, x, y, r) {
+  kit_disc(ctx, x + 0.6, y + 0.9, r, r, "rgba(10,3,0,.45)");
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    kit_shape(ctx, i > 3 ? "#a8703f" : "#83532e", "#24100a", () => ctx.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.24, a, 0, Math.PI * 2), 0.5);
+  }
+  kit_disc(ctx, x, y, r * 0.3, r * 0.3, kit_gold(ctx, x, r * 0.32), "#3a2008");
+}
+// Five-pointed chinar leaf, the signature Kashmiri carving motif
+function kit_chinar(ctx, x, y, r, angle) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(angle);
+  const pts = [[0, 1], [-0.25, 0.45], [-0.85, 0.55], [-0.6, 0.1], [-1, -0.3], [-0.4, -0.3], [-0.45, -0.75], [-0.15, -0.55], [0, -1.1],
+    [0.15, -0.55], [0.45, -0.75], [0.4, -0.3], [1, -0.3], [0.6, 0.1], [0.85, 0.55], [0.25, 0.45]];
+  kit_shape(ctx, kit_grad(ctx, -r, -r, r, r, ["#c08a52", "#8a5630", "#4a2814"]), "#1e0c05",
+    () => pts.forEach(([px, py], i) => ctx[i ? "lineTo" : "moveTo"](px * r, py * r)), 0.6);
+  kit_line(ctx, "rgba(40,16,4,.8)", 0.5, () => {
+    [[0, -0.9], [-0.75, -0.25], [0.75, -0.25], [-0.6, 0.42], [0.6, 0.42]].forEach(([px, py]) => { ctx.moveTo(0, r * 0.4); ctx.lineTo(px * r, py * r); });
+  });
+  ctx.restore();
+}
+
+function kit_book(ctx, bx, floor, bw, bh, color, k) {
+  const t = floor - bh;
+  const spine = () => {
+    ctx.moveTo(bx, floor); ctx.lineTo(bx, t + 1.5);
+    ctx.quadraticCurveTo(bx + bw / 2, t - 2, bx + bw, t + 1.5); ctx.lineTo(bx + bw, floor);
+  };
+  kit_shape(ctx, color, "#140703", spine, 0.6);
+  kit_shape(ctx, kit_grad(ctx, bx, 0, bx + bw, 0, ["rgba(0,0,0,.6)", "rgba(255,228,192,.3)", "rgba(255,228,192,.05)", "rgba(0,0,0,.55)"]), null, spine);
+  [5, 8, bh * 0.66, bh - 6].forEach((v) => { // raised, gilded sewing bands
+    ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(bx, t + v + 1, bw, 1.1);
+    ctx.fillStyle = kit_gold(ctx, bx + bw / 2, bw / 2); ctx.fillRect(bx + 0.4, t + v, bw - 0.8, 0.9);
+  });
+  const cx = bx + bw / 2, cy = t + bh * 0.4;
+  if (seed(k + 21) > 0.5) { // leather title label with tooled lettering
+    kit_box(ctx, bx + 1, cy - 6, bw - 2, 12, "#1a0d08", "#c99c50");
+    for (let n = -3; n <= 3; n += 3) { ctx.fillStyle = "#e8c87c"; ctx.fillRect(bx + 2.2, cy + n, (bw - 4.4) * (0.6 + seed(k + n) * 0.4), 0.8); }
+  } else { // gilt medallion
+    kit_shape(ctx, "#e8c87c", null, () => { ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + bw * 0.28, cy); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx - bw * 0.28, cy); });
+    kit_disc(ctx, cx, cy, 0.9, 0.9, color);
+    [-8.5, 8.5].forEach((d) => kit_disc(ctx, cx, cy + d, 0.8, 0.8, "#e8c87c"));
+  }
+}
+
+function kit_jar(ctx, cx, floor) { // Kashmiri blue pottery
+  kit_disc(ctx, cx, floor, 11, 2.5, "rgba(0,0,0,.5)");
+  kit_shape(ctx, kit_grad(ctx, cx - 11, 0, cx + 11, 0, ["#0e1a38", "#5a86c4", "#e4eefc", "#35609c", "#0a1228"]), "#08060c", () => {
+    ctx.moveTo(cx - 6, floor); ctx.bezierCurveTo(cx - 16, floor - 12, cx - 10, floor - 26, cx - 4, floor - 28);
+    ctx.lineTo(cx - 5, floor - 35); ctx.lineTo(cx + 5, floor - 35); ctx.lineTo(cx + 4, floor - 28);
+    ctx.bezierCurveTo(cx + 10, floor - 26, cx + 16, floor - 12, cx + 6, floor);
+  });
+  [-6, 0, 6].forEach((d, n) => kit_rosette(ctx, cx + d, floor - 13 - (n % 2) * 6, 3.2));
+  kit_disc(ctx, cx, floor - 35, 6, 1.8, kit_gold(ctx, cx, 6), "#2a1606");
+}
+function kit_casket(ctx, cx, floor) { // lacquered papier-mache box
+  kit_box(ctx, cx - 12, floor - 17, 24, 17, kit_grad(ctx, cx - 12, 0, cx + 12, 0, ["#2c070e", "#8c2434", "#38090f"]), "#140405");
+  kit_shape(ctx, "#8c2434", "#140405", () => { ctx.moveTo(cx - 13, floor - 17); ctx.quadraticCurveTo(cx, floor - 31, cx + 13, floor - 17); });
+  kit_line(ctx, "#e8c87c", 0.7, () => {
+    ctx.rect(cx - 10, floor - 14, 20, 11); ctx.moveTo(cx - 13, floor - 17); ctx.lineTo(cx + 13, floor - 17);
+  });
+  [-5, 5].forEach((d) => kit_chinar(ctx, cx + d, floor - 8.5, 4, d / 14));
+  kit_disc(ctx, cx, floor - 25, 2.2, 2.2, kit_gold(ctx, cx, 2.2));
+}
+
+function rackFront(ctx, rect) {
+  const { x, y, w, h } = rect;
+  const hides = ["#6e1b26", "#1c2c4e", "#23492f", "#8c5a1e", "#4c1e3a", "#b49460", "#35201a", "#14484a"];
+  const sx = x + 11, sw = w - 22, mid = x + w / 2;
+  ctx.save();
+  kit_enlarge(ctx, rect);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  kit_disc(ctx, mid, y + h, w * 0.6, 7, "rgba(0,0,0,.4)");
+  kit_wood(ctx, x, y + 24, w, h - 24, 61);
+
   for (let row = 0; row < 5; row++) {
     const top = y + 36 + row * 68, floor = top + 60;
-    rr(ctx, sx, top, sw, 62, 1, grad(ctx, top, floor, "#080403", "#1d0e08"));
+    ctx.fillStyle = kit_grad(ctx, 0, top, 0, floor, ["#080302", "#271108", "#4a2613"]);
+    ctx.fillRect(sx, top, sw, 60);
+    for (let px = sx + 12; px < sx + sw; px += 16) kit_line(ctx, "rgba(0,0,0,.45)", 1, () => { ctx.moveTo(px, top); ctx.lineTo(px, floor); });
+
+    const curio = row % 2 === 1;
+    const end = sx + sw - (curio ? 30 : 2);
     let bx = sx + 2, i = 0;
-    while (bx < sx + sw - 8) {
-      const k = row * 31 + i++, bw = 5 + seed(k) * 6, bh = 36 + seed(k + 9) * 19, c = leathers[Math.floor(seed(k + 3) * leathers.length)];
-      if (seed(k + 21) > 0.9 && bx + 30 < sx + sw) { // flat stack
-        [0, 1, 2, 3].forEach((n) => {
-          rr(ctx, bx + n, floor - 7 - n * 7, 26 - n * 2, 6.5, 1, leathers[(k + n) % leathers.length]);
-          line(ctx, [bx + n + 4, floor - 4 - n * 7, bx + 20 - n, floor - 4 - n * 7], "rgba(200,166,104,.5)", 0.6);
-        });
-        bx += 30; continue;
+    while (bx < end - 5) {
+      const k = row * 31 + i++, c = hides[Math.floor(seed(k + 3) * hides.length)];
+      const bw = Math.min(7 + seed(k) * 5, end - bx), bh = 36 + seed(k + 9) * 14;
+      if (i === [5, 2, 8, 6, 3][row] && bx + 28 < end) { // stacked manuscripts
+        for (let n = 0; n < 4; n++) {
+          const fy = floor - 7 - n * 7, fx = bx + seed(k + n) * 3, fw = 25 - n * 2;
+          kit_box(ctx, fx, fy, fw, 6.5, hides[(k + n) % hides.length], "#160804");
+          kit_box(ctx, fx + fw - 4, fy + 1, 3.4, 4.5, "#efe0b8");
+          ctx.fillStyle = "#e2bd70"; ctx.fillRect(fx + 3, fy, 1.4, 6.5); ctx.fillRect(fx + 6, fy, 0.8, 6.5);
+        }
+        kit_line(ctx, "#a02c2c", 1.2, () => { ctx.moveTo(bx + 20, floor - 24); ctx.quadraticCurveTo(bx + 27, floor - 18, bx + 24, floor - 10); });
+        bx += 28; continue;
       }
-      const wd = Math.min(bw, sx + sw - 2 - bx);
-      rr(ctx, bx, floor - bh, wd, bh, 1.2, c);
-      rr(ctx, bx, floor - bh, wd, bh, 1.2, linear(ctx, bx, 0, bx + wd, 0, ["rgba(0,0,0,.5)", "rgba(255,226,190,.16)", "rgba(0,0,0,.45)"]));
-      [5, 9, bh - 8].forEach((v) => line(ctx, [bx + 1, floor - bh + v, bx + wd - 1, floor - bh + v], "rgba(204,170,108,.7)", 0.7));
-      bx += wd + 0.8;
+      if (!curio && bx + bw + 14 >= end) { // last volume leans on its neighbour
+        ctx.save(); ctx.translate(Math.min(bx + 11, end - bw), floor); ctx.rotate(-0.2);
+        kit_book(ctx, 0, 0, bw, 40, c, k); ctx.restore();
+        break;
+      }
+      kit_book(ctx, bx, floor, bw, bh, c, k);
+      bx += bw + 0.6;
     }
-    if (row % 2) {
-      const cx = sx + sw - 13;
-      rr(ctx, cx - 11, floor - 46, 23, 46, 1, "#140a06");
-      const gold = linear(ctx, cx - 8, 0, cx + 8, 0, ["#5a3c14", "#f6dc96", "#6a4818"]);
-      ell(ctx, cx, floor - 11, 8, 10, gold, "#2a1a08");
-      rr(ctx, cx - 2.5, floor - 34, 5, 15, 2, gold);
-      ell(ctx, cx, floor - 34, 5, 2, gold);
-      stroke(ctx, [[cx + 2, floor - 29], [cx + 10, floor - 22], [cx + 6, floor - 12]], "#c8a052", 1.6);
-    }
-    ctx.fillStyle = grad(ctx, top, top + 16, "rgba(0,0,0,.6)", "rgba(0,0,0,0)"); ctx.fillRect(sx, top, sw, 16);
-    board(ctx, x + 3, floor, w - 6, 8, 1, "#7a5032", "#2a150b");
+    if (curio) (row === 1 ? kit_jar : kit_casket)(ctx, sx + sw - 15, floor);
+
+    // Arch shadow, cusped walnut arch, brass edge and chinar spandrels
+    ctx.fillStyle = kit_grad(ctx, 0, top, 0, top + 22, ["rgba(0,0,0,.7)", "rgba(0,0,0,0)"]);
+    ctx.fillRect(sx, top, sw, 22);
+    const arch = () => {
+      ctx.moveTo(sx, top + 19);
+      ctx.quadraticCurveTo(sx + sw * 0.02, top + 9, sx + sw * 0.14, top + 10);
+      ctx.quadraticCurveTo(sx + sw * 0.18, top + 3, sx + sw * 0.34, top + 5);
+      ctx.quadraticCurveTo(sx + sw * 0.45, top + 5, mid, top + 1);
+      ctx.quadraticCurveTo(sx + sw * 0.55, top + 5, sx + sw * 0.66, top + 5);
+      ctx.quadraticCurveTo(sx + sw * 0.82, top + 3, sx + sw * 0.86, top + 10);
+      ctx.quadraticCurveTo(sx + sw * 0.98, top + 9, sx + sw, top + 19);
+    };
+    kit_shape(ctx, kit_grad(ctx, 0, top, 0, top + 16, ["#6b3f22", "#3c1f10"]), null, () => { arch(); ctx.lineTo(sx + sw, top - 1); ctx.lineTo(sx, top - 1); });
+    kit_line(ctx, "#180a04", 2.4, arch);
+    kit_line(ctx, "#d6aa5c", 0.9, arch);
+    kit_chinar(ctx, sx + 7, top + 5, 5.5, -0.6);
+    kit_chinar(ctx, sx + sw - 7, top + 5, 5.5, 0.6);
+
+    // Moulded shelf lip with beaded brass inlay
+    kit_wood(ctx, x + 4, floor, w - 8, 8, 200 + row * 17, "#a56f40");
+    kit_line(ctx, "#1c0d06", 1, () => { ctx.moveTo(x + 4, floor + 2); ctx.lineTo(x + w - 4, floor + 2); });
+    for (let px = x + 15; px < x + w - 13; px += 6) kit_disc(ctx, px, floor + 5, 1.1, 1.1, "#e8c87c", "#4a2c10");
   }
-  [x + 4, x + w - 4].forEach((px) => {
-    line(ctx, [px, y + 32, px, y + h - 4], "#1a0c06", 5);
-    line(ctx, [px - 1, y + 32, px - 1, y + h - 4], gilt(0.25), 1);
-    [y + 40, y + 200, y + h - 14].forEach((v) => dot(ctx, px, v, 2.4, C.brass));
+
+  // Lattice (pinjrakari) base doors, drawn only if there is room below the shelves
+  const by = y + 378, bh = h - 388;
+  if (bh > 14) {
+    [sx + 2, mid + 2].forEach((px, n) => {
+      const pw = sw / 2 - 4;
+      kit_wood(ctx, px, by, pw, bh, 400 + n * 9, "#8a5630");
+      ctx.save();
+      ctx.beginPath(); ctx.rect(px + 4, by + 4, pw - 8, bh - 8);
+      ctx.fillStyle = "#1a0a04"; ctx.fill(); ctx.clip();
+      for (let d = -bh; d < pw + bh; d += 8) {
+        kit_line(ctx, "#a8743f", 1.1, () => { ctx.moveTo(px + d, by); ctx.lineTo(px + d + bh, by + bh); ctx.moveTo(px + d, by + bh); ctx.lineTo(px + d + bh, by); });
+      }
+      ctx.restore();
+      kit_rosette(ctx, px + pw / 2, by + bh / 2, Math.min(9, bh / 3));
+    });
+  }
+
+  // Fluted pilasters with capitals
+  [x - 2, x + w - 11].forEach((px, n) => {
+    kit_wood(ctx, px, y + 30, 13, h - 30, 300 + n * 25, "#945c32");
+    [3.5, 6.5, 9.5].forEach((d) => {
+      kit_line(ctx, "#1e0d06", 1.2, () => { ctx.moveTo(px + d, y + 48); ctx.lineTo(px + d, y + h - 20); });
+      kit_line(ctx, "rgba(255,208,145,.45)", 0.6, () => { ctx.moveTo(px + d + 1, y + 48); ctx.lineTo(px + d + 1, y + h - 20); });
+    });
+    [y + 39, y + h / 2, y + h - 11].forEach((v) => kit_rosette(ctx, px + 6.5, v, 6.5));
   });
-  ctx.fillStyle = linear(ctx, x, 0, x + w, 0, ["rgba(255,176,92,.13)", "rgba(0,0,0,0)", "rgba(0,0,0,.34)"]);
-  ctx.fillRect(x, y + 28, w, h - 28);
+  kit_wood(ctx, x - 5, y + h - 7, w + 10, 7, 500, "#6e4326");
+
+  // Cornice with dentils
+  kit_wood(ctx, x - 7, y + 25, w + 14, 9, 520, "#a56f40");
+  for (let px = x - 3; px < x + w; px += 7) kit_box(ctx, px, y + 34, 4, 3.5, "#6b3f22", "#180a04");
+
+  // Tall carved crown with chinar vine
+  const crown = () => {
+    ctx.moveTo(x - 6, y + 25); ctx.lineTo(x - 6, y + 13);
+    ctx.bezierCurveTo(x + w * 0.2, y + 17, x + w * 0.3, y + 8, x + w * 0.36, y - 1);
+    ctx.quadraticCurveTo(x + w * 0.46, y - 1, mid, y - 19);
+    ctx.quadraticCurveTo(x + w * 0.54, y - 1, x + w * 0.64, y - 1);
+    ctx.bezierCurveTo(x + w * 0.7, y + 8, x + w * 0.8, y + 17, x + w + 6, y + 13);
+    ctx.lineTo(x + w + 6, y + 25);
+  };
+  kit_shape(ctx, kit_grad(ctx, 0, y - 19, 0, y + 25, ["#9c673a", "#5c341c", "#2e170c"]), "#180a04", crown, 1.4);
+  kit_line(ctx, "#d6aa5c", 0.8, () => { ctx.save(); ctx.translate(mid, y + 25); ctx.scale(0.95, 0.86); ctx.translate(-mid, -y - 25); crown(); ctx.restore(); });
+  [-1, 1].forEach((s) => {
+    kit_line(ctx, "#c99c50", 1, () => { ctx.moveTo(mid + s * 12, y + 13); ctx.bezierCurveTo(mid + s * w * 0.16, y - 1, mid + s * w * 0.22, y + 29, mid + s * w * 0.42, y + 19); });
+    for (let j = 0; j < 4; j++) kit_chinar(ctx, mid + s * w * (0.11 + j * 0.095), y + 12 + j * 2.6, 7 - j, s * (0.5 + j * 0.3));
+    kit_disc(ctx, x + w / 2 + s * w / 2, y + 8, 4, 6, kit_gold(ctx, mid + s * w / 2, 4), "#2a1606");
+  });
+  kit_rosette(ctx, mid, y + 8, 13);
+  kit_disc(ctx, mid, y - 21, 3, 4.5, kit_gold(ctx, mid, 3), "#2a1606");
+
+  // Warm lamplight from the left
+  ctx.fillStyle = kit_grad(ctx, x, 0, x + w, 0, ["rgba(255,180,96,.18)", "rgba(0,0,0,0)", "rgba(0,0,0,.32)"]);
+  ctx.fillRect(x - 2, y + 38, w + 4, h - 38);
+  ctx.restore();
 }
 
 function shelfAccents(ctx, W) {
-  const { x, y, w } = rackRect(W), a = x + w * 0.2, b = x + w * 0.8;
-  for (let i = 0; i < 11; i++) {
-    const d = (i - 5) * 5;
-    curve(ctx, i % 2 ? "#3f5236" : "#596640", 2.4, () => { ctx.moveTo(a, y + 8); ctx.quadraticCurveTo(a + d * 0.4, y - 22, a + d, y - 6 + Math.abs(d) * 0.4); });
-  }
-  poly(ctx, [[a - 10, y + 6], [a + 10, y + 6], [a + 6, y + 20], [a - 6, y + 20]], "#7a3c24", C.walnutD);
-  const g = linear(ctx, b - 9, 0, b + 9, 0, ["#4a3214", "#d8b670", "#5a3e18"]);
-  ell(ctx, b, y + 10, 9, 10, g, C.walnutD);
-  rr(ctx, b - 3, y - 8, 6, 10, 2, g); ell(ctx, b, y - 8, 6, 2, g);
-}
+  const rect = rackRect(W), { x, y, w } = rect, a = x + w * 0.17, b = x + w * 0.83, base = y + 13;
+  ctx.save();
+  kit_enlarge(ctx, rect);
+  ctx.lineCap = "round";
 
+  // Papier-mache vase with irises
+  [-13, -5, 4, 12].forEach((d, i) => {
+    const tx = a + d, ty = y - 30 + Math.abs(d) * 0.7;
+    kit_line(ctx, "#4f6638", 1.3, () => { ctx.moveTo(a, base - 20); ctx.quadraticCurveTo(a + d * 0.2, ty + 12, tx, ty); });
+    kit_line(ctx, "#6c8048", 2, () => { ctx.moveTo(a, base - 20); ctx.quadraticCurveTo(a + d * 0.9, base - 30, a + d * 1.3, base - 27); });
+    [[0, -4, 0], [-4, 1, 0.7], [4, 1, -0.7]].forEach(([px, py, r]) =>
+      kit_shape(ctx, i % 2 ? "#8a6ab8" : "#6452a0", "#2c1c48", () => ctx.ellipse(tx + px, ty + py, 2.4, 4.6, r, 0, Math.PI * 2), 0.5));
+    kit_disc(ctx, tx, ty, 1.5, 1.5, "#f2c14e");
+  });
+  kit_shape(ctx, kit_grad(ctx, a - 11, 0, a + 11, 0, ["#2a0a10", "#b03a48", "#3a0e16"]), "#1a0608", () => {
+    ctx.moveTo(a - 6, base); ctx.bezierCurveTo(a - 15, base - 9, a - 10, base - 18, a - 4, base - 19);
+    ctx.lineTo(a - 5, base - 23); ctx.lineTo(a + 5, base - 23); ctx.lineTo(a + 4, base - 19);
+    ctx.bezierCurveTo(a + 10, base - 18, a + 15, base - 9, a + 6, base);
+  });
+  [-6, 0, 6].forEach((d) => kit_rosette(ctx, a + d, base - 9, 3));
+  kit_disc(ctx, a, base - 23, 5.5, 1.5, kit_gold(ctx, a, 6));
+
+  // Engraved brass surahi
+  const gold = kit_gold(ctx, b, 11);
+  kit_line(ctx, "#b98a3e", 2.2, () => { ctx.moveTo(b + 3, base - 29); ctx.bezierCurveTo(b + 17, base - 30, b + 16, base - 12, b + 8, base - 11); });
+  kit_line(ctx, "#d8b060", 2, () => { ctx.moveTo(b - 7, base - 12); ctx.bezierCurveTo(b - 18, base - 14, b - 11, base - 27, b - 18, base - 31); });
+  kit_shape(ctx, gold, "#2a1606", () => {
+    ctx.moveTo(b - 6, base); ctx.lineTo(b - 4, base - 4); ctx.bezierCurveTo(b - 15, base - 9, b - 11, base - 22, b - 3, base - 23);
+    ctx.lineTo(b - 2.5, base - 32); ctx.lineTo(b + 2.5, base - 32); ctx.lineTo(b + 3, base - 23);
+    ctx.bezierCurveTo(b + 11, base - 22, b + 15, base - 9, b + 4, base - 4); ctx.lineTo(b + 6, base);
+  });
+  [base - 18, base - 8].forEach((v) => kit_line(ctx, "#5a3a14", 0.7, () => { ctx.moveTo(b - 9, v); ctx.quadraticCurveTo(b, v + 3, b + 9, v); }));
+  for (let d = -6; d <= 6; d += 4) kit_disc(ctx, b + d, base - 12, 1, 1.6, "#5a3a14");
+  kit_disc(ctx, b, base - 33, 4.5, 2, gold, "#2a1606");
+  kit_disc(ctx, b, base - 36.5, 1.8, 1.8, gold, "#2a1606");
+  ctx.restore();
+}
 /* ───────── low seating nook, front right ───────── */
 const nookAt = (W) => {
   const k = Math.min(qawwaliScale(W), W / 700);
@@ -1472,6 +1883,8 @@ export function drawHouseboatForegroundCounter(ctx, worldWidth) {
     shelfAccents(ctx, worldWidth);
     nook(ctx, worldWidth);
     wash(ctx, worldWidth);
+    // Draw last in the foreground pass so the counter cannot hide its stem.
+    standingLamp(ctx, worldWidth);
   });
 }
 
@@ -1513,6 +1926,7 @@ export function drawHouseboatStaticLayer(ctx, width, height, state = {}) {
     scene.H = H;
     qawwaliGround(ctx, W);
     bookshelf(ctx, W);
+    standingLamp(ctx, W);
   });
 }
 
@@ -1570,6 +1984,164 @@ function shikara(ctx, x, y, time) {
   rr(ctx, lx - 2, ly - 2, 4, 5, 1, "#ffdca0");
 }
 
+// A quieter, simpler silhouette lets several nearby boats cross the lake
+// without competing with the detailed lead shikara.
+function passingBoat(ctx, x, y, time, scale = 1, color = "#3b2016") {
+  const s = scale * 1.45;
+  const phase = time * 2.1 + x * 0.015;
+  const bob = Math.sin(phase) * 2.2 * s;
+  const pitch = Math.cos(phase) * 0.02;
+  const stroke = Math.sin(time * 2.6 + x * 0.01); // Synchronized oar & sway cycle
+
+  scoped(ctx, () => {
+    ctx.translate(x, y + bob);
+    ctx.scale(s, s);
+
+    // 1. Deep waterline occlusion & mirrored lantern shimmer on dark water
+    ell(ctx, 2, 8.6, 45, 3.4, "rgba(3, 6, 12, 0.65)");
+    ell(ctx, 2, 11.4, 39, 5.2, "rgba(8, 15, 26, 0.42)");
+    for (let r = 0; r < 3; r++) {
+      const w = 5.5 - r * 1.3;
+      const shimmer = Math.sin(time * 4.5 + r * 2.1) * 1.2;
+      ell(ctx, 44.5 + shimmer, 10.2 + r * 2.3, w, 0.65, `rgba(255, 196, 95, ${(0.24 - r * 0.06).toFixed(2)})`);
+    }
+
+    // 2. Trailing nocturnal V-wake
+    for (let i = 0; i < 4; i++) {
+      const p = (time * 0.45 + i / 4) % 1;
+      const alpha = (0.18 * Math.sin(p * Math.PI)).toFixed(3);
+      const spread = p * 26;
+      line(
+        ctx,
+        [-41 - spread, 6.2 + i * 1.6, -22 - spread * 0.6, 7.2 + i * 1.4, 24, 7.5 + i * 0.9],
+        `rgba(165, 195, 225, ${alpha})`,
+        0.75
+      );
+    }
+
+    ctx.rotate(pitch);
+
+    // 3. Sculpted Kashmiri walnut hull with sweeping prow & stern
+    const hullGrad = grad(ctx, -8, 8, color, "#0b0503");
+    poly(
+      ctx,
+      [
+        [-45, -7], [-36, -1.5], [-23, 2], [22, 2],
+        [37, -2.5], [48.5, -9.5], [42, 0.5], [31, 7.5],
+        [-27, 7.5], [-39, 3.2]
+      ],
+      hullGrad,
+      "#070302"
+    );
+
+    // Carvel plank strakes, warm lantern rim-light on prow & bronze gunwale
+    line(ctx, [-36, 2.2, -18, 4.4, 22, 4.4, 37, 1.2], "rgba(4, 2, 1, 0.68)", 1.0);
+    line(ctx, [-30, 5.2, 26, 5.2], "rgba(4, 2, 1, 0.45)", 0.75);
+    line(ctx, [36, -2.2, 47.5, -8.8], "rgba(255, 195, 105, 0.45)", 1.1);
+    line(ctx, [-44, -6.4, -35, -1, -22, 2.1, 21, 2.1, 36, -1.8, 47.5, -8.6], "rgba(196, 152, 92, 0.72)", 0.95);
+    dot(ctx, 48.5, -9.5, 1.4, "#d9aa5b", "#593b16"); // Carved brass lotus finial
+
+    // 4. Velvet well & carved walnut coaming
+    poly(ctx, [[-24, 1.5], [-21, -2.5], [20, -2.5], [24, 1.5]], "#240a11", "#8f6934");
+    line(ctx, [-18, -1, 18, -1], "rgba(196, 152, 92, 0.32)", 0.7);
+
+    // 5. Seated passenger in twilight woollens & embroidered shawl
+    // Bolster cushion with subtle piping
+    ell(ctx, -1.2, -7.5, 4.9, 6.3, "#45101d", "#8a632e");
+    line(ctx, [-1.2, -13.2, -1.2, -2], "rgba(196, 152, 92, 0.25)", 0.7);
+
+    // Draped pine-slate pheran & zari shawl border
+    poly(ctx, [[-1.5, -14.6], [5.5, -14.6], [7.8, -3.5], [-3.8, -3.5]], "#1b2c28", "#0c1412");
+    line(ctx, [0.5, -14.2, 3.2, -4.2], "rgba(196, 154, 88, 0.45)", 0.9);
+    line(ctx, [2.2, -14.2, 4.8, -4.2], "rgba(140, 42, 58, 0.45)", 0.75);
+
+    // Folded knees & relaxed arm
+    poly(ctx, [[4, -6], [12.5, -5.5], [15.5, -1.5], [5, -1.5]], "#131e1b");
+    line(ctx, [4.5, -12, 8.8, -8.3, 12, -6.2], "#1b2c28", 2.1);
+    dot(ctx, 12.2, -6.0, 1.2, "#a37b5a");
+
+    // Head & embroidered Kashmiri topi
+    line(ctx, [2, -14.6, 2.5, -16.8], "#8c6649", 2.0);
+    dot(ctx, 2.8, -19.2, 2.9, "#a37b5a", "#2b1710");
+    ell(ctx, 2.4, -21.2, 3.2, 1.5, "#541321", "#b08948");
+
+    // 6. Boatman at stern with animated rowing lean & dipping heart-blade paddle
+    const lean = stroke * 1.1;
+    poly(ctx, [[-31 + lean, -11.5], [-25.5 + lean, -11.5], [-24, -2.5], [-32, -2.5]], "#2e1810", "#120906");
+    dot(ctx, -28 + lean * 1.2, -14.8, 2.5, "#997253", "#26150f");
+    ell(ctx, -28.2 + lean * 1.2, -16.5, 2.8, 1.3, "#827768");
+
+    // Arms & articulated paddle stroke
+    const bladeX = -33 - stroke * 2.5;
+    const bladeY = 9.2 - Math.max(0, -stroke) * 2.2;
+    line(ctx, [-26.5 + lean, -9.5, -21.5 + lean * 0.6, -6.5], "#2e1810", 1.8);
+    line(ctx, [-19.5 + lean * 0.5, -11, bladeX, bladeY], "#855e36", 1.1);
+    poly(
+      ctx,
+      [[bladeX, bladeY], [bladeX + 1.8, bladeY - 2.3], [bladeX - 2.5, bladeY + 1.7], [bladeX - 1.5, bladeY - 1.3]],
+      "#4f2f17"
+    );
+    if (bladeY > 8.2) {
+      ell(ctx, bladeX - 0.5, 9.4, 4.8, 1.4, "rgba(180, 210, 240, 0.25)");
+    }
+
+    // 7. Carved Deodar Chhatri (Canopy) with pleated silk roof & brass finials
+    [[-15, -3], [-12, -15], [14, -15], [18, -3]].forEach(([px, py], idx) => {
+      if (idx % 2 === 0) {
+        const topX = idx === 0 ? -12 : 14;
+        line(ctx, [px, py, topX, -15], "#1c0c07", 1.6);
+        line(ctx, [px + 0.4, py - 1, topX + 0.4, -14.5], "rgba(184, 142, 84, 0.35)", 0.6);
+        dot(ctx, px, py - 1.5, 1.2, "#b08948");
+        dot(ctx, topX, -14.5, 1.2, "#b08948");
+      }
+    });
+
+    // Canopy roof with subtle silk pleat lines
+    const canopyGrad = grad(ctx, -21, -14, "#63201a", "#240908");
+    poly(
+      ctx,
+      [[-16.5, -15], [-9, -19.8], [2, -21.2], [11.5, -19.8], [18.5, -15]],
+      canopyGrad,
+      "#967040"
+    );
+    [-6, 1.5, 8.5].forEach((px) => {
+      line(ctx, [px, -19.8, px * 1.15, -15.2], "rgba(28, 8, 6, 0.45)", 0.7);
+    });
+    line(ctx, [-8, -19.6, 10.5, -19.6], "#c49a52", 0.85);
+    dot(ctx, 2, -22.0, 1.4, "#cfa457");
+
+    // Scalloped crimson & gold valance with gentle breeze sway
+    line(ctx, [-17, -15, 19, -15], "#a88244", 1.1);
+    for (let vx = -14.8; vx <= 16.8; vx += 3.5) {
+      const sway = Math.sin(time * 3.2 + vx * 0.4) * 0.35;
+      ell(ctx, vx + sway * 0.5, -13.7, 1.75, 1.35, "#4d111b");
+      dot(ctx, vx + sway, -12.4, 0.55, "#c49a52");
+    }
+
+    // 8. Hanging brass prow lantern with layered warm halo
+    line(ctx, [46, -8, 46, -2.8], "#a87e3e", 0.75);
+    ell(ctx, 46, -1.3, 8.5, 8.5, "rgba(255, 165, 55, 0.14)");
+    ell(ctx, 46, -1.3, 4.5, 4.5, "rgba(255, 195, 90, 0.32)");
+    ell(ctx, 46, -1.3, 1.7, 2.3, "#ffe8a3", "#6e4618");
+    dot(ctx, 46, -1.3, 0.8, "#fffdf5");
+  });
+}
+
+
+function cabinMotion(ctx, W, time) {
+  const roll = Math.sin(time * 1.45) * 0.0035;
+  const bob = Math.sin(time * 1.9 + 0.7) * 1.6;
+  // A faint moving reflection across the sill and nearby joinery sells the
+  // boat's movement while keeping the room and characters comfortably steady.
+  scoped(ctx, () => {
+    ctx.translate(W / 2, 300 + bob);
+    ctx.rotate(roll);
+    ctx.translate(-W / 2, -300);
+    pool(ctx, W / 2, 397, archWidth(W) * 0.42, 12, `rgba(153,202,255,${(0.035 + 0.018 * Math.sin(time * 2.2)).toFixed(3)})`);
+    line(ctx, [W * 0.1, 506 + bob, W * 0.9, 506 + bob], `rgba(208,225,255,${(0.055 + 0.025 * Math.sin(time * 2.5)).toFixed(3)})`, 2);
+  });
+}
+
 function snowfall(ctx, W, time) {
   const w = archWidth(W), l = W / 2 - w / 2;
   for (let i = 0; i < 110; i++) {
@@ -1616,7 +2188,19 @@ export function drawHouseboatDynamicLayer(ctx, width, height, time, state = {}) 
       vista(ctx, W); // repaint first so this also works on an uncleared canvas
       water(ctx, W, time);
       const span = archWidth(W) + 160;
-      shikara(ctx, W / 2 - span / 2 + ((time * 6 + span * 0.64) % span), 356 + Math.sin(time * 0.9) * 1.5, time);
+      // Three fast crossing boats at staggered depths, plus the detailed
+      // shikara already in the scene.
+      const boatSpecs = [
+        { offset: 0.08, speed: 42, y: 328, scale: 0.5 },
+        { offset: 0.42, speed: 68, y: 345, scale: 0.68 },
+        { offset: 0.76, speed: 94, y: 366, scale: 0.86 },
+      ];
+      boatSpecs.forEach((boat, i) => {
+        const boatSpan = archWidth(W) + 220;
+        const x = W / 2 - boatSpan / 2 + ((time * boat.speed + boatSpan * boat.offset) % boatSpan);
+        passingBoat(ctx, x, boat.y, time + i * 1.7, boat.scale, i === 1 ? "#916044" : "#70412c");
+      });
+      shikara(ctx, W / 2 - span / 2 + ((time * 72 + span * 0.64) % span), 356 + Math.sin(time * 0.9) * 1.5, time);
       snowfall(ctx, W, time);
       cached(ctx, "front", W, beforeWindow);
       lighting(ctx, W);
@@ -1624,8 +2208,20 @@ export function drawHouseboatDynamicLayer(ctx, width, height, time, state = {}) 
     });
 
     const r = rackRect(W); // the rack overlaps the window, so it goes back on top
-    cached(ctx, "rack", W, bookshelf, { x: r.x - 56, y: r.y - 8, w: r.w + 72, h: r.h + 48 });
+    cabinMotion(ctx, W, time);
+    // rackFront scales 1.35x from the bottom centre, so its crown and
+    // pilasters extend beyond the unscaled rack rectangle on every side.
+    const rackScalePad = (KIT_SCALE - 1) * Math.max(r.w, r.h);
+    cached(ctx, "rack", W, bookshelf, {
+      x: r.x - 56 - rackScalePad,
+      y: r.y - 8 - rackScalePad,
+      w: r.w + 72 + rackScalePad * 2,
+      h: r.h + 48 + rackScalePad,
+    });
     shelfAccents(ctx, W);
+    const lampX = r.x - 48;
+    pool(ctx, lampX, 374, 76, 94, "rgba(255,184,96,.10)");
+    pool(ctx, lampX, 500, 54, 145, "rgba(255,174,84,.035)");
     Object.assign(scene, { H, t: time });
     qawwali(ctx, W);
     nook(ctx, W);
@@ -1634,8 +2230,6 @@ export function drawHouseboatDynamicLayer(ctx, width, height, time, state = {}) 
     steam(ctx, n.x + 15 * n.k, n.y - 52 * n.k, time, 0.6);
     steam(ctx, W * 0.39, 420, time, 0.8); // incense
     const k = qawwaliScale(W);
-    diyas.forEach(([x, y], i) => halo(ctx, x * k, mehfilSpot() + y * k, 17 * k, 0.1 + 0.05 * Math.sin(time * 8 + i * 2)));
-
     hearthFire(ctx, W, time);
     steam(ctx, W * 0.2, 386, time, 0); // samovar kahwa
     steam(ctx, W * 0.51, 420, time, 0.4); // kadhai
