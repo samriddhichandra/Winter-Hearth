@@ -108,12 +108,12 @@ function StorybookWinterHearthContent() {
       </div>
       <style>{"@keyframes flame{from{box-shadow:0 -2px 8px 2px #ff7a18,0 0 3px #ffd257}to{box-shadow:0 -6px 16px 4px #ff3d0a,0 0 8px #ffd257}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}"}</style>
       {ui.phase === "play" && (
-        <div className="absolute top-14 left-2 right-2 mx-auto max-w-xs rounded-2xl px-3 py-1 text-xs text-center pointer-events-none" style={{ background: "rgba(30,18,36,.82)", color: "#fff3d6" }}>
+        <div className="game-goal absolute top-14 left-2 right-2 mx-auto max-w-xs rounded-2xl px-3 py-1 text-xs text-center pointer-events-none" style={{ background: "rgba(30,18,36,.82)", color: "#fff3d6" }}>
           <b>Day {ui.day} goal: {goal.label(goal.need)}</b> ({progress}/{goal.need}){progress >= goal.need && " ✓ +30 chest"}
           <div className="h-1 rounded-full mt-1" style={{ background: "rgba(255,255,255,.2)" }}><div className="h-1 rounded-full" style={{ width: (progress / goal.need) * 100 + "%", background: "#ffd257" }} /></div>
         </div>
       )}
-      {ui.phase === "play" && <div className="absolute top-[6.25rem] left-1/2 -translate-x-1/2 rounded-full px-2 py-1 text-[10px] font-bold pointer-events-none" style={{ background: "rgba(30,18,36,.72)", border: "1px solid rgba(243,205,122,.65)", color: "rgba(255,243,214,.88)" }}>♫ {[["Pahadi Santoor", "Santoor"], ["Rain & Fireplace", "Fireplace"], ["Sleigh & Tabla", "Sleigh & Tabla"]][ui.station || 0][1]}</div>}
+      {ui.phase === "play" && <div className="game-music absolute top-[6.25rem] left-1/2 -translate-x-1/2 rounded-full px-2 py-1 text-[10px] font-bold pointer-events-none" style={{ background: "rgba(30,18,36,.72)", border: "1px solid rgba(243,205,122,.65)", color: "rgba(255,243,214,.88)" }}>♫ {[["Pahadi Santoor", "Santoor"], ["Rain & Fireplace", "Fireplace"], ["Sleigh & Tabla", "Sleigh & Tabla"]][ui.station || 0][1]}</div>}
       {ui.phase === "play" && (
         <div className="cook-panel absolute bottom-2 left-2 right-2 mx-auto max-w-md rounded-3xl px-3 pb-2 pt-3 text-center backdrop-blur-md shadow-2xl" style={{ height: 198, background: "rgba(255,247,232,.93)", border: "3px solid #e6b654", color: "#5a1b1b" }}>
           {recipe && <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 text-xs font-bold" style={{ background: ui.tapri ? "#ffcf7a" : "#f6d5dc", border: "2px solid #e6b654" }}>{ui.activeWorld === "houseboat" ? "ROYAL HEARTH SALON" : ui.tapri ? "☕ Chai Tapri" : "🥐 Winter Bakery"}</div>}

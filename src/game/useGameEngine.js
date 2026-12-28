@@ -167,8 +167,15 @@ export function useGameEngine(cv, setMuted) {
       const d = Math.min(window.devicePixelRatio || 1, 1.5);
       W = canvas.clientWidth; H = canvas.clientHeight;
       if (!W || !H) return;
-      const avail = Math.max(1, H - 215);
-      s = Math.min(W / 1700, avail / 600); ox = W / 2 - 200 * s; oy = avail - 660 * s + 10;
+      const houseboat = bank.activeWorld === "houseboat";
+      const mobile = W <= 700;
+      // On phones, reserve less vertical room and let the cabin fill the view.
+      // The room art is taller than the other worlds, so use its own scene fit.
+      const avail = Math.max(1, H - (mobile ? 155 : 215));
+      const worldHeight = houseboat && mobile ? 720 : 600;
+      s = Math.min(W / (houseboat && mobile ? 980 : 1700), avail / worldHeight);
+      ox = W / 2 - 200 * s;
+      oy = houseboat && mobile ? Math.max(26, (avail - 650 * s) * 0.42) : avail - 660 * s + 10;
       [canvas, bg].forEach((el) => { el.width = W * d; el.height = H * d; });
       const b = bg.getContext("2d"); if (b) { b.setTransform(d, 0, 0, d, 0, 0); drawWorldStaticBackground(b, W, H, s, ox, oy, bank); }
       staticTown.width = W * d; staticTown.height = H * d;
